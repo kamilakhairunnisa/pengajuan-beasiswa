@@ -548,10 +548,11 @@ async function init() {
   setupEvent();
   renderStepper();
 
-  const id = new URLSearchParams(location.search).get('id');
+  // Dibuka langsung tanpa ?id= → pakai program pertama (id = 1) dari mock agar halaman tetap tampil dan bisa diuji.
+  let id = new URLSearchParams(location.search).get('id')?.trim();
   if (!id) {
-    tampilkanGalatHalaman('Program belum dipilih', 'Pilih program beasiswa dari katalog terlebih dahulu, lalu tekan "Periksa Syarat & Ajukan".');
-    return;
+    id = '1';
+    try { history.replaceState(null, '', `${location.pathname}?id=${id}${location.hash}`); } catch { /* abaikan */ }
   }
 
   try {

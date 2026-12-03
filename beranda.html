@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumina Grant — Beasiswa Kampus, Diajukan Tanpa Ribet</title>
+  <meta name="description" content="Temukan program beasiswa, periksa syarat, unggah dokumen, dan dapatkan tiket bukti pengajuan.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/lumina.css">
+
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script>
+    /* Jika modul JS gagal dimuat (file hilang, atau halaman dibuka lewat file://), tampilkan petunjuk — bukan "Memuat…" selamanya. */
+    window.__luminaGagalMuat = function (skrip) {
+      function tampil() {
+        var el = document.createElement("div");
+        el.className = "notice notice--error"; el.setAttribute("role", "alert");
+        el.style.cssText = "position:relative;z-index:50;margin:12px auto;width:min(760px,calc(100% - 32px))";
+        el.innerHTML = "<div><strong>Skrip halaman gagal dimuat" + (skrip && skrip.src ? " (" + skrip.src.split("/").slice(-2).join("/") + ")" : "") + ".</strong><br>" +
+          "Pastikan halaman dibuka lewat Live Server (alamat <code>http://127.0.0.1:…</code>, bukan <code>file://</code>) dan folder <code>css/</code> serta <code>js/</code> lengkap: " +
+          "<code>lumina.css</code>, <code>service.js</code>, <code>components.js</code>, dan file js halaman ini.</div>";
+        document.body.insertBefore(el, document.body.firstChild);
+      }
+      if (document.body) tampil(); else document.addEventListener("DOMContentLoaded", tampil);
+    };
+    if (location.protocol === "file:") window.__luminaGagalMuat(null);
+  </script>
+  <script type="module" src="js/beranda.js" onerror="__luminaGagalMuat(this)"></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#konten">Lompat ke konten utama</a>
+
+  <header class="container site-header">
+    <div class="row row--between">
+      <a class="brand" href="beranda.html" aria-label="Lumina Grant, ke beranda">
+        <span class="brand__mark"><i data-lucide="sparkles" aria-hidden="true"></i></span>
+        <span class="brand__name">Lumina Grant</span>
+      </a>
+      <nav class="nav" aria-label="Navigasi utama">
+        <a class="nav__link" href="beranda.html" aria-current="page">Beranda</a>
+        <a class="nav__link" href="katalog.html">Katalog</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="konten" class="container page">
+
+    <section class="hero" aria-labelledby="judul-hero">
+      <div class="hero__grid">
+        <div>
+          <h1 class="hero__title" id="judul-hero">Beasiswa kampus, diajukan dalam tiga langkah.</h1>
+          <p class="hero__lead">Pilih program, periksa syarat secara otomatis, unggah dokumen, lalu simpan tiket bukti pengajuan Anda. Semua dalam satu tempat.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary btn--lg" href="katalog.html"><i data-lucide="search" aria-hidden="true"></i>Jelajahi Katalog</a>
+            <a class="btn btn--lg" href="#cara-kerja">Lihat cara kerjanya</a>
+          </div>
+        </div>
+
+        <aside class="hero__panel" aria-label="Ringkasan program">
+          <h2>Ringkasan hari ini</h2>
+          <div class="stat"><span class="stat__label">Program sedang dibuka</span><span class="stat__nilai" id="stat-buka">…</span></div>
+          <div class="stat"><span class="stat__label">Bantuan terbesar</span><span class="stat__nilai" id="stat-dana">…</span></div>
+          <div class="stat"><span class="stat__label" id="stat-tenggat-ket">Tenggat terdekat</span><span class="stat__nilai" id="stat-tenggat">…</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="cara-kerja" aria-labelledby="judul-cara">
+      <div class="section__head"><h2 id="judul-cara">Cara kerja</h2></div>
+      <ol class="langkah-list">
+        <li class="card langkah"><span class="langkah__no" aria-hidden="true">1</span><h3>Verifikasi profil</h3><p>Data akademik Anda terisi otomatis dari sistem kampus. Tidak ada formulir panjang.</p></li>
+        <li class="card langkah"><span class="langkah__no" aria-hidden="true">2</span><h3>Unggah dokumen</h3><p>Berkas diperiksa langsung saat dipilih: format dan ukuran, sebelum dikirim.</p></li>
+        <li class="card langkah"><span class="langkah__no" aria-hidden="true">3</span><h3>Simpan tiket</h3><p>Setelah terkirim, Anda mendapat tiket digital berisi kode registrasi sebagai bukti pengajuan.</p></li>
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="judul-unggulan">
+      <div class="section__head">
+        <h2 id="judul-unggulan">Segera ditutup</h2>
+        <a class="btn btn--sm" href="katalog.html">Semua program<i data-lucide="arrow-right" aria-hidden="true"></i></a>
+      </div>
+      <div class="program-grid" id="program-unggulan" aria-busy="true">
+        <div class="skeleton" style="height:330px" aria-hidden="true"></div>
+        <div class="skeleton" style="height:330px" aria-hidden="true"></div>
+        <div class="skeleton" style="height:330px" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container row row--between">
+      <span>Jurusan Teknologi Informasi • Politeknik Negeri Malang</span>
+      <span>© 2026 Lumina Grant</span>
+    </div>
+  </footer>
+</body>
+</html>

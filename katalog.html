@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Katalog Beasiswa — Lumina Grant</title>
+  <meta name="description" content="Daftar program beasiswa yang dapat Anda ajukan.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/lumina.css">
+
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script>
+    /* Jika modul JS gagal dimuat (file hilang, atau halaman dibuka lewat file://), tampilkan petunjuk — bukan "Memuat…" selamanya. */
+    window.__luminaGagalMuat = function (skrip) {
+      function tampil() {
+        var el = document.createElement("div");
+        el.className = "notice notice--error"; el.setAttribute("role", "alert");
+        el.style.cssText = "position:relative;z-index:50;margin:12px auto;width:min(760px,calc(100% - 32px))";
+        el.innerHTML = "<div><strong>Skrip halaman gagal dimuat" + (skrip && skrip.src ? " (" + skrip.src.split("/").slice(-2).join("/") + ")" : "") + ".</strong><br>" +
+          "Pastikan halaman dibuka lewat Live Server (alamat <code>http://127.0.0.1:…</code>, bukan <code>file://</code>) dan folder <code>css/</code> serta <code>js/</code> lengkap: " +
+          "<code>lumina.css</code>, <code>service.js</code>, <code>components.js</code>, dan file js halaman ini.</div>";
+        document.body.insertBefore(el, document.body.firstChild);
+      }
+      if (document.body) tampil(); else document.addEventListener("DOMContentLoaded", tampil);
+    };
+    if (location.protocol === "file:") window.__luminaGagalMuat(null);
+  </script>
+  <script type="module" src="js/katalog.js" onerror="__luminaGagalMuat(this)"></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#konten">Lompat ke konten utama</a>
+
+  <header class="container site-header">
+    <div class="row row--between">
+      <a class="brand" href="beranda.html" aria-label="Lumina Grant, ke beranda">
+        <span class="brand__mark"><i data-lucide="sparkles" aria-hidden="true"></i></span>
+        <span class="brand__name">Lumina Grant</span>
+      </a>
+      <nav class="nav" aria-label="Navigasi utama">
+        <a class="nav__link" href="beranda.html">Beranda</a>
+        <a class="nav__link" href="katalog.html" aria-current="page">Katalog</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="konten" class="container page">
+    <div>
+      <h1 style="font-size:clamp(28px,4.5vw,40px);letter-spacing:-.02em">Katalog Beasiswa</h1>
+      <p class="muted" style="margin-top:6px">Pilih program, lalu periksa apakah Anda memenuhi syaratnya.</p>
+    </div>
+
+    <form class="toolbar" role="search" aria-label="Cari dan saring program" onsubmit="return false">
+      <div class="field">
+        <label for="cari">Cari program</label>
+        <input class="input" id="cari" type="search" placeholder="Nama program, penyelenggara, atau kategori" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="filter-kategori">Kategori</label>
+        <select class="select" id="filter-kategori"><option value="">Semua kategori</option></select>
+      </div>
+      <div class="field">
+        <label for="filter-status">Status</label>
+        <select class="select" id="filter-status">
+          <option value="">Semua status</option>
+          <option value="Dibuka">Dibuka</option>
+          <option value="Ditutup">Ditutup</option>
+        </select>
+      </div>
+    </form>
+
+    <p class="hasil-info" id="hasil-info" aria-live="polite">Memuat program…</p>
+
+    <div class="program-grid" id="daftar-program" aria-busy="true">
+      <div class="skeleton" style="height:330px" aria-hidden="true"></div>
+      <div class="skeleton" style="height:330px" aria-hidden="true"></div>
+      <div class="skeleton" style="height:330px" aria-hidden="true"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container row row--between">
+      <span>Jurusan Teknologi Informasi • Politeknik Negeri Malang</span>
+      <span>© 2026 Lumina Grant</span>
+    </div>
+  </footer>
+</body>
+</html>

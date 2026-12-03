@@ -13,7 +13,23 @@
   <link rel="stylesheet" href="css/lumina.css">
 
   <script src="https://unpkg.com/lucide@latest" defer></script>
-  <script type="module" src="js/tiket.js"></script>
+  <script>
+    /* Jika modul JS gagal dimuat (file hilang, atau halaman dibuka lewat file://), tampilkan petunjuk — bukan "Memuat…" selamanya. */
+    window.__luminaGagalMuat = function (skrip) {
+      function tampil() {
+        var el = document.createElement("div");
+        el.className = "notice notice--error"; el.setAttribute("role", "alert");
+        el.style.cssText = "position:relative;z-index:50;margin:12px auto;width:min(760px,calc(100% - 32px))";
+        el.innerHTML = "<div><strong>Skrip halaman gagal dimuat" + (skrip && skrip.src ? " (" + skrip.src.split("/").slice(-2).join("/") + ")" : "") + ".</strong><br>" +
+          "Pastikan halaman dibuka lewat Live Server (alamat <code>http://127.0.0.1:…</code>, bukan <code>file://</code>) dan folder <code>css/</code> serta <code>js/</code> lengkap: " +
+          "<code>lumina.css</code>, <code>service.js</code>, <code>components.js</code>, dan file js halaman ini.</div>";
+        document.body.insertBefore(el, document.body.firstChild);
+      }
+      if (document.body) tampil(); else document.addEventListener("DOMContentLoaded", tampil);
+    };
+    if (location.protocol === "file:") window.__luminaGagalMuat(null);
+  </script>
+  <script type="module" src="js/tiket.js" onerror="__luminaGagalMuat(this)"></script>
 
   <style>
     /* ---------- Khusus halaman tiket ---------- */

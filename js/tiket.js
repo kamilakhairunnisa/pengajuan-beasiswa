@@ -1,7 +1,7 @@
 /* ==========================================================================
    Lumina Grant — js/tiket.js
    Halaman bukti pengajuan (tiket digital):
-   - membaca ?id= lalu memuat data pengajuan dari service.js (GET /api/v1/pengajuan/{id})
+   - membaca ?id= (tanpa ?id= dipakai id = 1) lalu memuat data pengajuan dari service.js (GET /api/v1/pengajuan/{id})
    - menampilkan Kode Registrasi LUM-2026-{id 5 digit}, waktu pengajuan (WIB), program,
      mahasiswa, status, dan ilustrasi kode QR verifikasi
    - keadaan memuat, galat, dan "tidak ditemukan"
@@ -298,10 +298,11 @@ async function init() {
   initIcons();
   setupEvent();
 
-  const id = new URLSearchParams(location.search).get('id');
+  // Dibuka langsung tanpa ?id= → pakai pengajuan pertama (id = 1) dari mock agar halaman tetap tampil dan bisa diuji.
+  let id = new URLSearchParams(location.search).get('id')?.trim();
   if (!id) {
-    tampilkanGalat('Tiket belum dipilih', 'Buka tiket dari halaman pengajuan, atau kembali ke katalog untuk memilih program beasiswa.');
-    return;
+    id = '1';
+    try { history.replaceState(null, '', `${location.pathname}?id=${id}${location.hash}`); } catch { /* abaikan */ }
   }
 
   // Diambil lewat namespace agar halaman tetap menampilkan pesan jelas bila nama fungsinya berbeda di service.js.
