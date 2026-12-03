@@ -1,5 +1,5 @@
-import { getMahasiswa, getProgramList, getPersyaratan, isTutup, keluar, wajibMasuk } from './service.js';
-import { $, esc, ikon, tanggal, pillMahasiswa } from './components.js';
+import { getMahasiswa, getProgramList, getPersyaratan, isTutup, keluar, wajibMasuk, getDaftarPengajuan } from './service.js';
+import { $, esc, ikon, tanggal, pillMahasiswa, badgePengajuan } from './components.js';
 
 let semua = [];
 let mhs;
@@ -103,6 +103,7 @@ if (wajibMasuk()) {
   try {
     [mhs, semua] = await Promise.all([getMahasiswa(), getProgramList()]);
     pillMahasiswa(mhs);
+    badgePengajuan(await getDaftarPengajuan());
     render();
   } catch (error) {
     $('#daftar').textContent = error.message;

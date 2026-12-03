@@ -128,3 +128,11 @@ dialog iframe { width: 100%; height: 65vh; border: 0; margin-top: 12px; }
 .password { display: flex; gap: 8px; }
 #pill-mahasiswa:empty { display: none; }
 .field input[readonly] { background: var(--gray-bg); color: var(--ink-muted); cursor: default; }
+.menu { display: flex; flex-wrap: wrap; gap: 8px; margin-right: auto; }
+.menu-link { padding: 7px 14px; border-radius: 99px; font-weight: 600; font-size: 14px; }
+.menu-link:hover { background: var(--sky-bg); }
+.menu-link.active { background: var(--lilac-solid); color: var(--surface-white); }
+.count { display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 6px; border-radius: 99px; background: var(--sky-bg); color: var(--sky-hover); font-size: 12px; text-align: center; }
+.count:empty { display: none; }
+.empty { grid-column: 1 / -1; text-align: center; }
+.empty p { margin-bottom: 14px; }

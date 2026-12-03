@@ -33,13 +33,13 @@ export function wajibMasuk() {
 }
 
 const hari = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
-const buat = (id, nama, deskripsi, minIpk, minSemester, selisih, status, sudahMengajukan = false) =>
-  ({ id, nama, deskripsi, minIpk, minSemester, periodeTutup: hari(selisih), status, sudahMengajukan });
+const buat = (id, nama, deskripsi, minIpk, minSemester, selisih, status) =>
+  ({ id, nama, deskripsi, minIpk, minSemester, periodeTutup: hari(selisih), status });
 
 const program = [
   buat(1, 'Beasiswa Prestasi Akademik Polinema', 'Dukungan biaya studi bagi mahasiswa berprestasi akademik.', 3.5, 3, 30, 'Dibuka'),
   buat(2, 'Beasiswa Inovasi Digital JTI', 'Untuk mahasiswa yang aktif membangun produk digital.', 3.25, 3, 21, 'Dibuka'),
-  buat(3, 'Beasiswa Bantuan UKT Polinema', 'Meringankan Uang Kuliah Tunggal mahasiswa.', 3.0, 2, 14, 'Dibuka', true),
+  buat(3, 'Beasiswa Bantuan UKT Polinema', 'Meringankan Uang Kuliah Tunggal mahasiswa.', 3.0, 2, 14, 'Dibuka'),
   buat(4, 'Beasiswa Riset Unggulan Polinema', 'Pendanaan riset bagi mahasiswa dengan capaian sangat tinggi.', 3.9, 5, 45, 'Dibuka'),
   buat(5, 'Beasiswa Kepemimpinan Mahasiswa Polinema', 'Pembinaan bagi pengurus organisasi mahasiswa.', 3.2, 3, -5, 'Ditutup'),
   buat(6, 'Beasiswa Prestasi Olahraga Polinema', 'Apresiasi bagi atlet mahasiswa.', 2.75, 1, -20, 'Ditutup')
@@ -53,8 +53,13 @@ const syarat = [
   { id: 'sertifikat', nama: 'Sertifikat Prestasi', wajib: false }
 ];
 
+const pengajuanAwal = [
+  { id: 1, programId: 3, namaProgram: program[2].nama, waktu: '2026-11-20T09:15:00+07:00', status: 'Diajukan', mahasiswa }
+];
+
 const baca = () => JSON.parse(sessionStorage.getItem(KEY) || '[]');
-const denganStatus = (p) => ({ ...p, sudahMengajukan: p.sudahMengajukan || baca().some((x) => x.programId === p.id) });
+const semuaPengajuan = () => [...pengajuanAwal, ...baca()];
+const denganStatus = (p) => ({ ...p, sudahMengajukan: semuaPengajuan().some((x) => x.programId === p.id) });
 
 function cari(id) {
   const hasil = program.find((p) => p.id === Number(id));
@@ -83,9 +88,7 @@ export async function kirimPengajuan(programId, dataDiri, berkasGabungan) {
     form.append('idProgram', programId);
     Object.entries(dataDiri).forEach(([nama, nilai]) => form.append(nama, nilai));
     form.append('berkasGabungan', berkasGabungan);
-    const hasil = await request('/pengajuan', { method: 'POST', body: form });
-    sessionStorage.setItem(`${KEY}.${hasil.id}`, JSON.stringify(hasil));
-    return hasil;
+    return request('/pengajuan', { method: 'POST', body: form });
   }
   const p = cari(programId);
   if (isTutup(p)) throw new Error('Pendaftaran sudah ditutup (BR-03)');
@@ -97,13 +100,14 @@ export async function kirimPengajuan(programId, dataDiri, berkasGabungan) {
   return data;
 }
 
+export async function getDaftarPengajuan() {
+  if (!USE_MOCK) return request('/pengajuan');
+  return semuaPengajuan().sort((a, b) => new Date(b.waktu) - new Date(a.waktu));
+}
+
 export async function getPengajuan(id) {
   if (!USE_MOCK) return request(`/pengajuan/${encodeURIComponent(id)}`);
-  const data = baca().find((x) => x.id === Number(id));
-  if (data) return data;
-  if (Number(id) === 1) {
-    const contoh = { nim: '-', nama: '-', email: '-', programStudi: '-' };
-    return { id: 1, programId: 1, namaProgram: program[0].nama, waktu: new Date().toISOString(), status: 'Diajukan', mahasiswa: contoh };
-  }
-  throw new Error('Pengajuan tidak ditemukan');
+  const data = semuaPengajuan().find((x) => x.id === Number(id));
+  if (!data) throw new Error('Pengajuan tidak ditemukan');
+  return data;
 }
