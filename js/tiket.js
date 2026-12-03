@@ -1,4 +1,4 @@
-import { getPengajuan } from './service.js';
+import { getPengajuan, wajibMasuk } from './service.js';
 import { $, esc, ikon, idDariUrl } from './components.js';
 
 function qr(teks) {
@@ -21,6 +21,8 @@ function qr(teks) {
   }
   return `<svg class="qr" viewBox="0 0 21 21" fill="#1E1B4B" role="img" aria-label="Ilustrasi kode QR">${kotak}</svg>`;
 }
+
+wajibMasuk();
 
 try {
   const id = idDariUrl();

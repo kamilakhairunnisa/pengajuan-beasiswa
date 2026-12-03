@@ -1,5 +1,5 @@
-import { getProgram, getPersyaratan, kirimPengajuan, isTutup } from './service.js';
-import { $, esc, ikon, ukuran, idDariUrl } from './components.js';
+import { getProgram, getPersyaratan, kirimPengajuan, isTutup, getMahasiswa, wajibMasuk } from './service.js';
+import { $, esc, ikon, ukuran, idDariUrl, pillMahasiswa } from './components.js';
 
 const MAKS_MB = 5;
 let berkas = null;
@@ -191,6 +191,7 @@ $('#kirim').addEventListener('click', async () => {
 });
 
 try {
+  if (wajibMasuk()) pillMahasiswa(await getMahasiswa());
   const id = idDariUrl();
   const [p, daftar] = await Promise.all([getProgram(id), getPersyaratan(id)]);
   program = p;

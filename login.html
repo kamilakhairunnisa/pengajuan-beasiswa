@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk | Lumina Grant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/lumina.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script type="module" src="js/login.js"></script>
+</head>
+<body>
+  <main class="login">
+    <div class="login-head"><a class="brand" href="beranda.html"><i data-lucide="graduation-cap"></i> Lumina Grant</a><p>Masuk dengan akun SIAKAD / Portal Polinema</p></div>
+    <form class="login-body" id="form-login" novalidate>
+      <div class="alert" id="alert" role="alert" hidden></div>
+      <div class="field">
+        <label for="nim">NIM</label>
+        <input id="nim" type="text" inputmode="numeric" autocomplete="username" placeholder="Contoh: 254107060028">
+      </div>
+      <div class="field">
+        <label for="sandi">Kata Sandi</label>
+        <div class="password">
+          <input id="sandi" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi">
+          <button class="btn ghost" type="button" id="lihat" aria-label="Tampilkan kata sandi" aria-pressed="false"><i data-lucide="eye"></i></button>
+        </div>
+      </div>
+      <button class="btn block" type="submit">Masuk</button>
+      <button class="btn ghost block" type="button" id="demo">Isi Otomatis Akun Demo</button>
+    </form>
+  </main>
+</body>
+</html>

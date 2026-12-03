@@ -2,34 +2,55 @@ const USE_MOCK = true;
 const API = '/api/v1';
 const KEY = 'lumina.pengajuan';
 
+const SESI = 'lumina.sesi';
+
 const mahasiswa = {
-  nim: '244107060012',
-  nama: 'Nadia Putri Maharani',
-  email: 'nadia.maharani@student.polinema.ac.id',
+  nim: '254107060028',
+  nama: 'Erinazzahra Kamila Khairunnisa',
+  email: 'erinazzahra.kamila@student.polinema.ac.id',
   programStudi: 'D4 Teknik Informatika',
-  semester: 5,
-  ipk: 3.85
+  semester: 3,
+  ipk: 3.88
 };
+
+export const akunDemo = { nim: mahasiswa.nim, sandi: 'polinema2026' };
+export const sudahMasuk = () => sessionStorage.getItem(SESI) === 'aktif';
+export const keluar = () => sessionStorage.removeItem(SESI);
+
+export async function masuk(nim, sandi) {
+  if (!USE_MOCK) {
+    await request('/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nim, sandi }) });
+  } else if (nim !== akunDemo.nim || sandi !== akunDemo.sandi) {
+    throw new Error('NIM atau kata sandi salah.');
+  }
+  sessionStorage.setItem(SESI, 'aktif');
+}
+
+export function wajibMasuk() {
+  if (sudahMasuk()) return true;
+  location.replace('login.html');
+  return false;
+}
 
 const hari = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
 const buat = (id, nama, deskripsi, minIpk, minSemester, selisih, status, sudahMengajukan = false) =>
   ({ id, nama, deskripsi, minIpk, minSemester, periodeTutup: hari(selisih), status, sudahMengajukan });
 
 const program = [
-  buat(1, 'Beasiswa Prestasi Akademik', 'Dukungan biaya studi bagi mahasiswa berprestasi akademik.', 3.5, 3, 30, 'Dibuka'),
-  buat(2, 'Beasiswa Inovasi Digital', 'Untuk mahasiswa yang aktif membangun produk digital.', 3.25, 3, 21, 'Dibuka'),
-  buat(3, 'Beasiswa Bantuan UKT', 'Meringankan Uang Kuliah Tunggal mahasiswa.', 3.0, 2, 14, 'Dibuka', true),
-  buat(4, 'Beasiswa Riset Unggulan', 'Pendanaan riset bagi mahasiswa dengan capaian sangat tinggi.', 3.9, 5, 45, 'Dibuka'),
-  buat(5, 'Beasiswa Kepemimpinan Muda', 'Pembinaan bagi pengurus organisasi mahasiswa.', 3.2, 3, -5, 'Ditutup'),
-  buat(6, 'Beasiswa Prestasi Olahraga', 'Apresiasi bagi atlet mahasiswa.', 2.75, 1, -20, 'Ditutup')
+  buat(1, 'Beasiswa Prestasi Akademik Polinema', 'Dukungan biaya studi bagi mahasiswa berprestasi akademik.', 3.5, 3, 30, 'Dibuka'),
+  buat(2, 'Beasiswa Inovasi Digital JTI', 'Untuk mahasiswa yang aktif membangun produk digital.', 3.25, 3, 21, 'Dibuka'),
+  buat(3, 'Beasiswa Bantuan UKT Polinema', 'Meringankan Uang Kuliah Tunggal mahasiswa.', 3.0, 2, 14, 'Dibuka', true),
+  buat(4, 'Beasiswa Riset Unggulan Polinema', 'Pendanaan riset bagi mahasiswa dengan capaian sangat tinggi.', 3.9, 5, 45, 'Dibuka'),
+  buat(5, 'Beasiswa Kepemimpinan Mahasiswa Polinema', 'Pembinaan bagi pengurus organisasi mahasiswa.', 3.2, 3, -5, 'Ditutup'),
+  buat(6, 'Beasiswa Prestasi Olahraga Polinema', 'Apresiasi bagi atlet mahasiswa.', 2.75, 1, -20, 'Ditutup')
 ];
 
 const syarat = [
-  { id: 'transkrip', nama: 'Transkrip Nilai', wajib: true, formatIzin: ['pdf'], maksUkuranMb: 2 },
-  { id: 'ktm', nama: 'Kartu Tanda Mahasiswa', wajib: true, formatIzin: ['jpg', 'jpeg', 'png', 'pdf'], maksUkuranMb: 1 },
-  { id: 'motivasi', nama: 'Surat Motivasi', wajib: true, formatIzin: ['pdf'], maksUkuranMb: 2 },
-  { id: 'ktp', nama: 'Kartu Tanda Penduduk', wajib: true, formatIzin: ['jpg', 'jpeg', 'png'], maksUkuranMb: 1 },
-  { id: 'sertifikat', nama: 'Sertifikat Prestasi', wajib: false, formatIzin: ['pdf', 'jpg', 'jpeg', 'png'], maksUkuranMb: 5 }
+  { id: 'transkrip', nama: 'Transkrip Nilai', wajib: true },
+  { id: 'ktm', nama: 'Kartu Tanda Mahasiswa', wajib: true },
+  { id: 'motivasi', nama: 'Surat Motivasi', wajib: true },
+  { id: 'ktp', nama: 'Kartu Tanda Penduduk', wajib: true },
+  { id: 'sertifikat', nama: 'Sertifikat Prestasi', wajib: false }
 ];
 
 const baca = () => JSON.parse(sessionStorage.getItem(KEY) || '[]');

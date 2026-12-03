@@ -1,4 +1,4 @@
-import { getMahasiswa, getProgramList, getPersyaratan, isTutup } from './service.js';
+import { getMahasiswa, getProgramList, getPersyaratan, isTutup, keluar, wajibMasuk } from './service.js';
 import { $, esc, ikon, tanggal, pillMahasiswa } from './components.js';
 
 let semua = [];
@@ -7,7 +7,7 @@ let aktif = 'Semua';
 let timer;
 let pemicu;
 
-const cocok = (p) => !isTutup(p) && !p.sudahMengajukan && mhs.ipk >= p.minIpk;
+const cocok = (p) => !isTutup(p) && !p.sudahMengajukan && mhs.ipk >= p.minIpk && mhs.semester >= p.minSemester;
 const filter = {
   'Semua': () => true,
   'Dibuka': (p) => !isTutup(p),
@@ -59,13 +59,14 @@ async function bukaDrawer(p) {
     <div class="row"><div class="badges">${badge(p)}</div><button class="btn ghost" id="tutup">Tutup</button></div>
     <h2>${esc(p.nama)}</h2>
     <p>${esc(p.deskripsi)}</p>
-    <p>IPK minimal ${p.minIpk.toFixed(2)} • Tutup ${tanggal(p.periodeTutup)}</p>
+    <p>IPK minimal ${p.minIpk.toFixed(2)} • Semester minimal ${p.minSemester} • Tutup ${tanggal(p.periodeTutup)}</p>
     <div class="countdown" id="mundur">${hitungMundur(p)}</div>
     <h3>Persyaratan Berkas</h3>
     <table>
-      <thead><tr><th>Berkas</th><th>Sifat</th><th>Format</th><th>Maks.</th></tr></thead>
-      <tbody>${syarat.map((s) => `<tr><td>${esc(s.nama)}</td><td>${s.wajib ? 'Wajib' : 'Opsional'}</td><td>${esc(s.formatIzin.join(', ').toUpperCase())}</td><td>${s.maksUkuranMb} MB</td></tr>`).join('')}</tbody>
+      <thead><tr><th>Urutan</th><th>Berkas</th><th>Sifat</th></tr></thead>
+      <tbody>${syarat.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nama)}</td><td>${s.wajib ? 'Wajib' : 'Opsional'}</td></tr>`).join('')}</tbody>
     </table>
+    <p>Gabungkan semua dokumen menjadi 1 file PDF, maksimal 5 MB.</p>
     ${alasan ? `<div class="alert" role="alert">${alasan}</div><button class="btn block" disabled>Lanjut ke Pengisian Berkas</button>`
     : `<a class="btn block" href="ajukan.html?id=${p.id}">Lanjut ke Pengisian Berkas</a>`}`;
   $('#drawer').inert = false;
@@ -93,10 +94,17 @@ $('#daftar').addEventListener('click', (e) => {
 $('#overlay').addEventListener('click', tutupDrawer);
 document.addEventListener('keydown', (e) => e.key === 'Escape' && !$('#overlay').hidden && tutupDrawer());
 
-try {
-  [mhs, semua] = await Promise.all([getMahasiswa(), getProgramList()]);
-  pillMahasiswa(mhs);
-  render();
-} catch (error) {
-  $('#daftar').textContent = error.message;
+$('#keluar').addEventListener('click', () => {
+  keluar();
+  location.replace('login.html');
+});
+
+if (wajibMasuk()) {
+  try {
+    [mhs, semua] = await Promise.all([getMahasiswa(), getProgramList()]);
+    pillMahasiswa(mhs);
+    render();
+  } catch (error) {
+    $('#daftar').textContent = error.message;
+  }
 }

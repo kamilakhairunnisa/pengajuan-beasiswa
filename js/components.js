@@ -8,7 +8,5 @@ export const tanggal = (iso) => new Date(`${iso}T12:00:00+07:00`).toLocaleDateSt
 export const ukuran = (byte) => byte < 1048576 ? `${(byte / 1024).toFixed(1)} KB` : `${(byte / 1048576).toFixed(2)} MB`;
 
 export function pillMahasiswa(m) {
-  const kata = m.nama.split(' ');
-  const pendek = kata.length > 2 ? `${kata[0]} ${kata[kata.length - 1]}` : m.nama;
-  $('#pill-mahasiswa').textContent = `${pendek} • ${m.nim}`;
+  $('#pill-mahasiswa').textContent = `${m.nama} • ${m.nim}`;
 }
