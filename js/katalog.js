@@ -1,79 +1,103 @@
-/* ==========================================================================
-   Lumina Grant — js/katalog.js
-   Katalog: daftar program dengan pencarian, filter kategori, dan filter status.
-   ========================================================================== */
+import { getMahasiswa, getProgramList, getPersyaratan, isTutup } from './service.js';
+import { $, esc, ikon, tanggal, pillMahasiswa } from './components.js';
 
-import { listProgram } from './service.js';
-import { escapeHtml, ikon, initIcons, kartuProgram } from './components.js';
+let semua = [];
+let mhs;
+let aktif = 'Semua';
+let timer;
+let pemicu;
 
-const $ = (selector, root = document) => root.querySelector(selector);
-const normal = (teks) => String(teks ?? '').toLowerCase();
-
-const state = { semua: [], q: '', kategori: '', status: '' };
-
-function terapkanFilter() {
-  const q = normal(state.q).trim();
-  return state.semua.filter((p) => {
-    if (state.kategori && p.kategori !== state.kategori) return false;
-    if (state.status && p.status !== state.status) return false;
-    if (!q) return true;
-    return [p.nama, p.penyelenggara, p.kategori, p.deskripsi].some((v) => normal(v).includes(q));
-  });
-}
+const cocok = (p) => !isTutup(p) && !p.sudahMengajukan && mhs.ipk >= p.minIpk;
+const filter = {
+  'Semua': () => true,
+  'Dibuka': (p) => !isTutup(p),
+  'Memenuhi Syarat': cocok,
+  'Ditutup': isTutup
+};
+const badge = (p) => `<span class="badge ${isTutup(p) ? 'gray' : 'sky'}">${isTutup(p) ? 'Ditutup' : 'Dibuka'}</span>${cocok(p) ? '<span class="badge lilac">Cocok 100%</span>' : ''}`;
 
 function render() {
-  const hasil = terapkanFilter();
-  const area = $('#daftar-program');
-  area.setAttribute('aria-busy', 'false');
-
-  $('#hasil-info').textContent = `Menampilkan ${hasil.length} dari ${state.semua.length} program`;
-
-  if (!hasil.length) {
-    area.innerHTML = `
-      <div class="card empty" style="grid-column:1/-1">
-        <span class="empty__icon">${ikon('search-x')}</span>
-        <h3>Program tidak ditemukan</h3>
-        <p class="muted">Coba kata kunci lain, atau atur ulang filter kategori dan status.</p>
-        <button class="btn btn--soft" type="button" id="btn-reset">${ikon('rotate-ccw')}Atur ulang filter</button>
-      </div>`;
-  } else {
-    area.innerHTML = hasil.map(kartuProgram).join('');
-  }
-  initIcons();
+  const kata = $('#cari').value.trim().toLowerCase();
+  const dicari = semua.filter((p) => `${p.nama} ${p.deskripsi}`.toLowerCase().includes(kata));
+  $('#tabs').innerHTML = Object.keys(filter).map((nama) =>
+    `<button class="${nama === aktif ? 'active' : ''}" data-tab="${nama}">${nama} (${dicari.filter(filter[nama]).length})</button>`).join('');
+  $('#daftar').innerHTML = dicari.filter(filter[aktif]).map((p) => `
+    <article class="card program">
+      <div class="badges">${badge(p)}</div>
+      <h3>${esc(p.nama)}</h3>
+      <p>${esc(p.deskripsi)}</p>
+      <p><i data-lucide="calendar"></i> Tutup ${tanggal(p.periodeTutup)}</p>
+      <button class="btn" data-id="${p.id}">Periksa Syarat &amp; Ajukan</button>
+    </article>`).join('') || '<p>Program tidak ditemukan.</p>';
+  ikon();
 }
 
-function isiKategori() {
-  const daftar = [...new Set(state.semua.map((p) => p.kategori))].sort();
-  $('#filter-kategori').innerHTML = `<option value="">Semua kategori</option>${daftar.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('')}`;
+function hitungMundur(p) {
+  const sisa = new Date(`${p.periodeTutup}T23:59:59+07:00`).getTime() - Date.now();
+  if (isTutup(p) || sisa <= 0) return 'Pendaftaran sudah berakhir';
+  const d = Math.floor(sisa / 86400000);
+  const j = Math.floor(sisa / 3600000) % 24;
+  const m = Math.floor(sisa / 60000) % 60;
+  const s = Math.floor(sisa / 1000) % 60;
+  return `Sisa waktu: ${d} hari ${j} jam ${m} menit ${s} detik`;
 }
 
-function setupEvent() {
-  $('#cari').addEventListener('input', (e) => { state.q = e.target.value; render(); });
-  $('#filter-kategori').addEventListener('change', (e) => { state.kategori = e.target.value; render(); });
-  $('#filter-status').addEventListener('change', (e) => { state.status = e.target.value; render(); });
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('#btn-reset')) return;
-    state.q = ''; state.kategori = ''; state.status = '';
-    $('#cari').value = ''; $('#filter-kategori').value = ''; $('#filter-status').value = '';
-    render();
-  });
+function tutupDrawer() {
+  clearInterval(timer);
+  $('#drawer').classList.remove('open');
+  $('#drawer').inert = true;
+  $('#overlay').hidden = true;
+  pemicu?.focus();
 }
 
-async function init() {
-  initIcons();
-  setupEvent();
-  try {
-    state.semua = await listProgram();
-    isiKategori();
-    render();
-  } catch (err) {
-    const area = $('#daftar-program');
-    area.setAttribute('aria-busy', 'false');
-    area.innerHTML = `<div class="notice notice--error" role="alert" style="grid-column:1/-1">${ikon('circle-alert')}<div>${escapeHtml(err?.message ?? 'Katalog belum dapat dimuat. Coba muat ulang halaman.')}</div></div>`;
-    $('#hasil-info').textContent = '';
-    initIcons();
-  }
+async function bukaDrawer(p) {
+  const syarat = await getPersyaratan(p.id);
+  const pesan = isTutup(p) ? 'Pendaftaran program ini sudah ditutup (BR-03).'
+    : p.sudahMengajukan ? 'Anda sudah mengajukan program ini (BR-02).' : '';
+  const kurangIpk = !pesan && mhs.ipk < p.minIpk ? `IPK minimal ${p.minIpk.toFixed(2)} belum terpenuhi.` : '';
+  const alasan = pesan || kurangIpk;
+  $('#drawer').innerHTML = `
+    <div class="row"><div class="badges">${badge(p)}</div><button class="btn ghost" id="tutup">Tutup</button></div>
+    <h2>${esc(p.nama)}</h2>
+    <p>${esc(p.deskripsi)}</p>
+    <p>IPK minimal ${p.minIpk.toFixed(2)} • Tutup ${tanggal(p.periodeTutup)}</p>
+    <div class="countdown" id="mundur">${hitungMundur(p)}</div>
+    <h3>Persyaratan Berkas</h3>
+    <table>
+      <thead><tr><th>Berkas</th><th>Sifat</th><th>Format</th><th>Maks.</th></tr></thead>
+      <tbody>${syarat.map((s) => `<tr><td>${esc(s.nama)}</td><td>${s.wajib ? 'Wajib' : 'Opsional'}</td><td>${esc(s.formatIzin.join(', ').toUpperCase())}</td><td>${s.maksUkuranMb} MB</td></tr>`).join('')}</tbody>
+    </table>
+    ${alasan ? `<div class="alert" role="alert">${alasan}</div><button class="btn block" disabled>Lanjut ke Pengisian Berkas</button>`
+    : `<a class="btn block" href="ajukan.html?id=${p.id}">Lanjut ke Pengisian Berkas</a>`}`;
+  $('#drawer').inert = false;
+  $('#drawer').classList.add('open');
+  $('#overlay').hidden = false;
+  $('#tutup').addEventListener('click', tutupDrawer);
+  $('#tutup').focus({ preventScroll: true });
+  clearInterval(timer);
+  timer = setInterval(() => { $('#mundur').textContent = hitungMundur(p); }, 1000);
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-else init();
+$('#cari').addEventListener('input', () => mhs && render());
+$('#tabs').addEventListener('click', (e) => {
+  const tombol = e.target.closest('[data-tab]');
+  if (!tombol) return;
+  aktif = tombol.dataset.tab;
+  render();
+});
+$('#daftar').addEventListener('click', (e) => {
+  const tombol = e.target.closest('[data-id]');
+  if (!tombol) return;
+  pemicu = tombol;
+  bukaDrawer(semua.find((p) => p.id === Number(tombol.dataset.id)));
+});
+$('#overlay').addEventListener('click', tutupDrawer);
+document.addEventListener('keydown', (e) => e.key === 'Escape' && !$('#overlay').hidden && tutupDrawer());
+
+try {
+  [mhs, semua] = await Promise.all([getMahasiswa(), getProgramList()]);
+  pillMahasiswa(mhs);
+  render();
+} catch (error) {
+  $('#daftar').textContent = error.message;
+}
