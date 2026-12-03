@@ -7,7 +7,7 @@ const SESI = 'lumina.sesi';
 const mahasiswa = {
   nim: '254107060028',
   nama: 'Erinazzahra Kamila Khairunnisa',
-  email: 'erinazzahra.kamila@student.polinema.ac.id',
+  email: 'erinazkk@gmail.com',
   programStudi: 'D4 Teknik Informatika',
   semester: 3,
   ipk: 3.88

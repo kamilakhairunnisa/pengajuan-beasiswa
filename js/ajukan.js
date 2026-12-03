@@ -191,13 +191,16 @@ $('#kirim').addEventListener('click', async () => {
 });
 
 try {
-  if (wajibMasuk()) pillMahasiswa(await getMahasiswa());
+  if (!wajibMasuk()) throw new Error('Silakan masuk terlebih dahulu.');
+  const mhs = await getMahasiswa();
+  pillMahasiswa(mhs);
   const id = idDariUrl();
   const [p, daftar] = await Promise.all([getProgram(id), getPersyaratan(id)]);
   program = p;
   syarat = daftar;
   daftarDokumen();
   form.reset();
+  ['nim', 'nama', 'email'].forEach((nama) => { form.elements[nama].value = mhs[nama]; });
   $('#judul').textContent = p.nama;
   $('#syarat-program').textContent = `Syarat program: IPK minimal ${p.minIpk.toFixed(2)}, semester minimal ${p.minSemester}.`;
   const larangan = isTutup(p) ? 'Pendaftaran program ini sudah ditutup (BR-03).'
