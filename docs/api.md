@@ -2,6 +2,14 @@
 
 Base URL: `http://localhost:3000`
 
+## GET /
+
+Menampilkan halaman formulir pengajuan.
+
+## GET /health
+
+Pemeriksaan server. Response 200: `{ "status": "OK" }`
+
 ## POST /api/v1/pengajuan
 
 Mengajukan beasiswa. Header: `Content-Type: application/json`

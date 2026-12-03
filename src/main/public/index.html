@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pengajuan Beasiswa</title>
+  <style>
+    :root { --bg:#f5f7fb; --card:#fff; --text:#1c2333; --muted:#5b6478; --line:#d5dbe8; --accent:#2457d6; --ok:#17794a; --err:#b42318; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#12151d; --card:#1b2030; --text:#eef1f8; --muted:#9aa4bb; --line:#2c3347; --accent:#6c93ff; --ok:#4ccb8d; --err:#ff8b80; }
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); display:flex; justify-content:center; padding:24px 16px; }
+    main { width:100%; max-width:480px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px; }
+    h1 { margin:0 0 4px; font-size:1.4rem; }
+    p.sub { margin:0 0 20px; color:var(--muted); font-size:.95rem; }
+    label { display:block; font-weight:600; font-size:.9rem; margin:14px 0 6px; }
+    input, textarea { width:100%; padding:10px 12px; font:inherit; color:var(--text); background:transparent; border:1px solid var(--line); border-radius:8px; }
+    input:focus, textarea:focus { outline:2px solid var(--accent); outline-offset:1px; }
+    textarea { min-height:96px; resize:vertical; }
+    button { margin-top:20px; width:100%; padding:12px; font:inherit; font-weight:600; color:#fff; background:var(--accent); border:0; border-radius:8px; cursor:pointer; }
+    button:disabled { opacity:.6; cursor:wait; }
+    #pesan { margin-top:16px; padding:12px; border-radius:8px; font-size:.95rem; display:none; }
+    #pesan.ok { display:block; border:1px solid var(--ok); color:var(--ok); }
+    #pesan.err { display:block; border:1px solid var(--err); color:var(--err); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Pengajuan Beasiswa</h1>
+    <p class="sub">Isi data berikut. IPK minimal 3.00 dan satu NIM hanya bisa mengajukan sekali.</p>
+    <form id="form">
+      <label for="nim">NIM</label>
+      <input id="nim" name="nim" required autocomplete="off">
+      <label for="nama">Nama lengkap</label>
+      <input id="nama" name="nama" required>
+      <label for="ipk">IPK</label>
+      <input id="ipk" name="ipk" type="number" step="0.01" min="0" max="4" required>
+      <label for="alasan">Alasan mengajukan</label>
+      <textarea id="alasan" name="alasan" required></textarea>
+      <button id="kirim" type="submit">Ajukan</button>
+    </form>
+    <div id="pesan" role="status"></div>
+  </main>
+  <script>
+    const form = document.getElementById('form');
+    const kirim = document.getElementById('kirim');
+    const pesan = document.getElementById('pesan');
+
+    function tampil(kelas, teks) {
+      pesan.className = kelas;
+      pesan.textContent = teks;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      kirim.disabled = true;
+      pesan.className = '';
+      const payload = {
+        nim: form.nim.value.trim(),
+        nama: form.nama.value.trim(),
+        ipk: Number(form.ipk.value),
+        alasan: form.alasan.value.trim()
+      };
+      try {
+        const res = await fetch('/api/v1/pengajuan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const hasil = await res.json();
+        if (res.ok) {
+          tampil('ok', 'Pengajuan berhasil dikirim. Nomor pengajuan: ' + hasil.data.id);
+          form.reset();
+        } else {
+          tampil('err', hasil.message || 'Pengajuan gagal.');
+        }
+      } catch {
+        tampil('err', 'Tidak bisa menghubungi server. Coba lagi sebentar.');
+      } finally {
+        kirim.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
