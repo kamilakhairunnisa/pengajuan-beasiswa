@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pengajuan Beasiswa — Lumina Grant</title>
+  <meta name="description" content="Verifikasi profil akademik, unggah dokumen persyaratan, dan kirim pengajuan beasiswa Anda.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/lumina.css">
+
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script type="module" src="js/ajukan.js"></script>
+
+  <style>
+    /* ---------- Khusus halaman pengajuan ---------- */
+    .page--ajukan { gap: 28px; padding-top: 16px; }
+
+    /* Header minimal */
+    .ajukan-head { display: flex; flex-direction: column; gap: 20px; padding-top: 20px; }
+    .ajukan-head__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .ajukan-head h1 { font-size: clamp(26px, 4.5vw, 40px); letter-spacing: -.02em; }
+    .ajukan-head__sub { color: var(--ink-600); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+    .ajukan-head__sub span { display: inline-flex; align-items: center; gap: 6px; }
+    .stepper-card { padding: 20px clamp(12px, 3vw, 28px); }
+    .step__dot svg.lucide { color: inherit; }
+
+    /* Layout 2 kolom asimetris 65 / 35 */
+    .ajukan-grid { display: grid; grid-template-columns: minmax(0, 13fr) minmax(0, 7fr); gap: 24px; align-items: start; }
+    .ajukan-main { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+    .panel-sticky { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 18px; }
+    .card-title { display: flex; align-items: center; gap: 10px; font-size: 20px; margin-bottom: 4px; }
+    .card-title svg.lucide { color: var(--lilac-600); }
+    .card-lead { color: var(--ink-600); font-size: 14px; margin-bottom: 20px; }
+
+    /* Tile profil read-only */
+    .profil-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+    .tile { background: var(--sky-50); border: 1px solid #BAE6FD; border-radius: var(--r-md); padding: 14px 16px; }
+    .tile dt { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink-600); }
+    .tile dd { margin-top: 4px; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+    .tile--wide { grid-column: 1 / -1; }
+    .sinkron { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 12px; color: var(--ink-600); }
+
+    /* Item unggah */
+    .unggah-list { display: flex; flex-direction: column; gap: 16px; }
+    .upload-item {
+      display: flex; flex-direction: column; gap: 14px; padding: 18px;
+      background: var(--white); border: 1px solid var(--border-pastel); border-radius: var(--r-lg);
+      transition: border-color .2s, background-color .2s;
+    }
+    .upload-item.is-ready { border-color: #6EE7B7; background: #F6FFFB; }
+    .upload-item.is-invalid { border-color: #FB7185; background: #FFF9FA; }
+    .upload-item.is-highlight { animation: sorot 1.4s ease; }
+    .upload-head { display: flex; gap: 14px; align-items: flex-start; }
+    .upload-title { font-size: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .upload-head p { margin-top: 2px; }
+    .upload-item .dropzone--compact { justify-content: flex-start; text-align: left; padding: 16px; }
+    .upload-item .dropzone__hint { display: block; margin-top: 2px; }
+
+    .file-card { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: var(--r-md); background: var(--white); border: 1px solid #A7F3D0; }
+    .file-card__top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .file-card__info { flex: 1 1 160px; min-width: 0; }
+    .file-card__name { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+    .file-card__actions { display: flex; gap: 6px; }
+    .file-card__status { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--mint-700); }
+    .field-error { display: flex; align-items: flex-start; gap: 8px; }
+    .field-error svg.lucide { margin-top: 1px; }
+
+    /* Panel ringkasan */
+    .panel-program { padding-bottom: 16px; border-bottom: 1px dashed var(--border-pastel); }
+    .panel-program h2 { font-size: 18px; margin-bottom: 4px; }
+    .panel-counter { font-size: 15px; }
+    .panel-counter strong { font-family: var(--font-display); font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin-right: 4px; }
+    .cek-daftar { display: flex; flex-direction: column; gap: 6px; }
+    .cek-item {
+      display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; text-align: left;
+      font-size: 13px; font-weight: 600; background: var(--white); color: var(--ink-900);
+      border: 1px solid var(--border-pastel); border-radius: var(--r-sm); transition: border-color .15s, background-color .15s;
+    }
+    .cek-item:hover { border-color: var(--lilac-400); background: var(--lilac-50); }
+    .cek-item .grow { min-width: 0; }
+    .cek-item svg.lucide { color: var(--ink-500); }
+    .cek-item.ok svg.lucide { color: var(--mint-700); }
+    .cek-item.gagal { border-color: #FECDD3; background: #FFF9FA; }
+    .cek-item.gagal svg.lucide { color: var(--rose-700); }
+    .cek-item small { font-weight: 600; color: var(--ink-600); }
+
+    /* Dialog pratinjau */
+    dialog.pratinjau {
+      width: min(920px, calc(100vw - 32px)); height: min(88vh, 780px); padding: 0; overflow: hidden;
+      color: var(--ink-900); background: var(--bg-canvas);
+      border: 1px solid var(--border-pastel); border-radius: var(--r-xl); box-shadow: var(--shadow-lg);
+    }
+    dialog.pratinjau[open] { display: flex; flex-direction: column; }
+    dialog.pratinjau::backdrop { background: rgba(30, 27, 75, .42); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+    .pratinjau__head, .pratinjau__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; background: var(--white); }
+    .pratinjau__head { border-bottom: 1px solid var(--border-pastel); }
+    .pratinjau__foot { border-top: 1px solid var(--border-pastel); font-size: 13px; }
+    .pratinjau__head h2 { font-size: 17px; overflow-wrap: anywhere; }
+    .pratinjau__body { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; overflow: auto; background: var(--lilac-50); }
+    .pratinjau__body iframe { width: 100%; height: 100%; border: 0; background: var(--white); }
+    .pratinjau__body img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+    @keyframes sorot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0); }
+      20%, 60% { box-shadow: 0 0 0 6px rgba(251, 113, 133, .35); }
+    }
+
+    @media (max-width: 960px) {
+      .ajukan-grid { grid-template-columns: 1fr; }
+      .panel-sticky { position: static; }
+    }
+    @media (max-width: 560px) {
+      .profil-grid { grid-template-columns: 1fr; }
+      .stepper .step__label { font-size: 11px; }
+      .file-card__actions { width: 100%; }
+      .file-card__actions .btn { flex: 1 1 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .upload-item.is-highlight { animation: none; outline: 3px solid #FB7185; } }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#konten">Lompat ke konten utama</a>
+
+  <!-- ============ HEADER MINIMAL ============ -->
+  <header class="container ajukan-head">
+    <div class="ajukan-head__bar">
+      <a class="btn btn--sm" href="katalog.html"><i data-lucide="arrow-left" aria-hidden="true"></i>Kembali ke Katalog</a>
+      <a class="brand" href="beranda.html" aria-label="Lumina Grant, ke beranda">
+        <span class="brand__mark" style="width:34px;height:34px"><i data-lucide="sparkles" aria-hidden="true"></i></span>
+        <span class="brand__name" style="font-size:18px">Lumina Grant</span>
+      </a>
+    </div>
+
+    <div>
+      <h1 id="judul-program">Memuat program…</h1>
+      <p class="ajukan-head__sub" id="sub-program"></p>
+    </div>
+
+    <nav class="card stepper-card" aria-label="Tahapan pengajuan">
+      <ol class="stepper" id="stepper">
+        <li class="step" id="step-1"><span class="step__dot" aria-hidden="true">1</span><span class="step__label">Verifikasi Profil</span></li>
+        <li class="step" id="step-2"><span class="step__dot" aria-hidden="true">2</span><span class="step__label">Unggah Dokumen</span></li>
+        <li class="step" id="step-3"><span class="step__dot" aria-hidden="true">3</span><span class="step__label">Finalisasi</span></li>
+      </ol>
+    </nav>
+  </header>
+
+  <main id="konten" class="container page page--ajukan">
+
+    <!-- Keadaan galat (tanpa id, program tidak ditemukan, dll.) -->
+    <section id="area-galat" hidden></section>
+
+    <div class="ajukan-grid" id="area-form">
+
+      <!-- ============ KOLOM KIRI: FORM UTAMA ============ -->
+      <div class="ajukan-main">
+        <div id="banner-kunci"></div>
+
+        <!-- Card 1: Verifikasi Profil -->
+        <section class="card" aria-labelledby="judul-profil">
+          <h2 class="card-title" id="judul-profil"><i data-lucide="user-check" aria-hidden="true"></i>Verifikasi Profil Akademik</h2>
+          <p class="card-lead">Data berikut diambil dari sistem akademik dan tidak perlu diisi ulang.</p>
+          <dl class="profil-grid">
+            <div class="tile"><dt><i data-lucide="hash" aria-hidden="true"></i>NIM</dt><dd data-profil="nim">Memuat…</dd></div>
+            <div class="tile"><dt><i data-lucide="user" aria-hidden="true"></i>Nama Lengkap</dt><dd data-profil="nama">Memuat…</dd></div>
+            <div class="tile tile--wide"><dt><i data-lucide="mail" aria-hidden="true"></i>Email Institusi</dt><dd data-profil="email">Memuat…</dd></div>
+            <div class="tile"><dt><i data-lucide="building-2" aria-hidden="true"></i>Program Studi</dt><dd data-profil="programStudi">Memuat…</dd></div>
+            <div class="tile"><dt><i data-lucide="layers" aria-hidden="true"></i>Semester Aktif</dt><dd data-profil="semester">Memuat…</dd></div>
+            <div class="tile tile--wide"><dt><i data-lucide="graduation-cap" aria-hidden="true"></i>IPK Kumulatif</dt><dd data-profil="ipk">Memuat…</dd></div>
+          </dl>
+          <p class="sinkron"><i data-lucide="lock" aria-hidden="true"></i>Data bersifat baca-saja. Jika ada yang keliru, hubungi bagian akademik jurusan.</p>
+        </section>
+
+        <!-- Card 2: Unggah Dokumen -->
+        <section class="card" aria-labelledby="judul-unggah">
+          <h2 class="card-title" id="judul-unggah"><i data-lucide="files" aria-hidden="true"></i>Unggah Dokumen Persyaratan</h2>
+          <p class="card-lead">Tarik berkas ke kotak yang sesuai atau pilih dari perangkat. Berkas diperiksa langsung saat dipilih.</p>
+          <div class="unggah-list" id="daftar-unggah" aria-busy="true">
+            <div class="skeleton" style="height:150px" aria-hidden="true"></div>
+            <div class="skeleton" style="height:150px" aria-hidden="true"></div>
+            <div class="skeleton" style="height:150px" aria-hidden="true"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============ KOLOM KANAN: PANEL STICKY ============ -->
+      <aside class="card panel-sticky" aria-labelledby="judul-panel">
+        <div class="panel-program">
+          <h2 id="judul-panel">Ringkasan Pengajuan</h2>
+          <p class="small muted" id="panel-program">Memuat program…</p>
+        </div>
+
+        <div>
+          <p class="panel-counter" id="panel-counter" aria-live="polite"><strong>0 dari 0</strong> Dokumen Wajib Siap</p>
+          <div class="progress" id="panel-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Kelengkapan dokumen wajib" style="margin-top:10px">
+            <div class="progress__bar" id="panel-bar"></div>
+          </div>
+        </div>
+
+        <ul class="cek-daftar" id="panel-checklist" aria-label="Daftar berkas"></ul>
+
+        <div id="panel-notice" aria-live="polite"></div>
+
+        <div class="stack" style="--gap:10px">
+          <button class="btn btn--primary btn--lg btn--block" type="button" id="btn-kirim">
+            <i data-lucide="send" aria-hidden="true"></i><span id="kirim-label">Kirim Pengajuan Beasiswa</span>
+          </button>
+          <p class="help" style="text-align:center">Pengajuan yang sudah dikirim tidak dapat diubah.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container row row--between">
+      <span>Jurusan Teknologi Informasi • Politeknik Negeri Malang</span>
+      <span>© 2026 Lumina Grant</span>
+    </div>
+  </footer>
+
+  <!-- ============ MODAL PRATINJAU ============ -->
+  <dialog class="pratinjau" id="dialog-pratinjau" aria-labelledby="pratinjau-judul">
+    <div class="pratinjau__head">
+      <h2 id="pratinjau-judul">Pratinjau</h2>
+      <button class="icon-btn" type="button" id="pratinjau-tutup" aria-label="Tutup pratinjau"><i data-lucide="x" aria-hidden="true"></i></button>
+    </div>
+    <div class="pratinjau__body" id="pratinjau-isi"></div>
+    <div class="pratinjau__foot">
+      <span class="muted" id="pratinjau-info"></span>
+      <a class="btn btn--sm btn--soft" id="pratinjau-tab" href="#" target="_blank" rel="noopener"><i data-lucide="external-link" aria-hidden="true"></i>Buka di tab baru</a>
+    </div>
+  </dialog>
+</body>
+</html>
