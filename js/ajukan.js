@@ -1,76 +1,123 @@
-import { getMahasiswa, getProgram, getPersyaratan, kirimPengajuan, isTutup } from './service.js';
-import { $, esc, ikon, ukuran, idDariUrl, pillMahasiswa } from './components.js';
+import { getProgram, getPersyaratan, kirimPengajuan, isTutup } from './service.js';
+import { $, esc, ikon, ukuran, idDariUrl } from './components.js';
 
-const berkas = {};
-const galat = {};
+const MAKS_MB = 5;
+let berkas = null;
+let galat = '';
 let syarat = [];
 let program;
 let terkunci = true;
 let urlPratinjau;
 
-const wajib = () => syarat.filter((s) => s.wajib);
+const form = $('#profil');
+const kolom = ['nim', 'nama', 'email', 'programStudi', 'semester', 'ipk'];
+const disentuh = new Set();
+
+const dataDiri = () => Object.fromEntries(kolom.map((id) => [id, form.elements[id].value.trim()]));
+
+function cekKolom(id) {
+  const el = form.elements[id];
+  const nilai = el.value.trim();
+  const angka = Number(nilai);
+  if (el.validity.badInput) return 'Masukkan angka yang valid.';
+  if (!nilai) return 'Kolom ini wajib diisi.';
+  if (id === 'nim' && !/^\d{8,15}$/.test(nilai)) return 'NIM berupa 8 sampai 15 digit angka.';
+  if (id === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nilai)) return 'Format email tidak valid.';
+  if (id === 'semester') {
+    if (!Number.isInteger(angka) || angka < 1 || angka > 8) return 'Semester harus 1 sampai 8.';
+    if (angka < program.minSemester) return `Program ini minimal semester ${program.minSemester}.`;
+  }
+  if (id === 'ipk') {
+    if (!(angka >= 0 && angka <= 4)) return 'IPK harus 0.00 sampai 4.00.';
+    if (angka < program.minIpk) return `IPK minimal program ini ${program.minIpk.toFixed(2)}.`;
+  }
+  return '';
+}
+
+function tandai(id) {
+  const pesan = cekKolom(id);
+  const el = form.elements[id];
+  el.setAttribute('aria-invalid', String(Boolean(pesan)));
+  $(`#err-${id}`).textContent = pesan;
+  $(`#err-${id}`).hidden = !pesan;
+  return pesan;
+}
+
+const profilValid = () => Boolean(program) && kolom.every((id) => !cekKolom(id));
+
+const label = (s) => `<span class="badge ${s.wajib ? 'lilac' : 'gray'}">${s.wajib ? 'Wajib' : 'Opsional'}</span>`;
 
 function ringkasan() {
-  const siap = wajib().filter((s) => berkas[s.id]).length;
-  const lengkap = siap === wajib().length;
-  $('#counter').textContent = `${siap} dari ${wajib().length} Berkas Wajib Siap`;
+  const profil = profilValid();
+  const siap = Boolean(berkas);
+  $('#status').textContent = `Berkas PDF Gabungan: ${siap ? 'Siap Dikirim' : 'Belum Diunggah'}`;
+  $('#status').classList.toggle('ready', siap);
+  $('#s1').className = profil ? 'done' : 'active';
+  $('#s2').className = !profil ? '' : siap ? 'done' : 'active';
+  $('#s3').className = profil && siap ? 'active' : '';
+}
+
+function daftarDokumen() {
+  $('#rincian').innerHTML = syarat.map((s, i) =>
+    `<li><span>Urutan ${i + 1}: <b>${esc(s.nama)}</b></span>${label(s)}</li>`).join('');
   $('#ceklis').innerHTML = syarat.map((s) =>
-    `<li class="${berkas[s.id] ? 'ok' : ''}">${berkas[s.id] ? '✓' : '○'} ${esc(s.nama)}${s.wajib ? '' : ' (opsional)'}</li>`).join('');
-  $('#s1').className = 'done';
-  $('#s2').className = lengkap ? 'done' : 'active';
-  $('#s3').className = lengkap ? 'active' : '';
+    `<li>• ${esc(s.nama)}${s.wajib ? '' : ' (opsional)'}</li>`).join('');
 }
 
 function render() {
-  $('#berkas').innerHTML = syarat.map((s) => {
-    const file = berkas[s.id];
-    const format = s.formatIzin.join(', ').toUpperCase();
-    return `
-      <div class="doc ${galat[s.id] ? 'invalid' : ''}" data-doc="${esc(s.id)}">
-        <b>${esc(s.nama)}</b> <span class="badge ${s.wajib ? 'lilac' : 'gray'}">${s.wajib ? 'Wajib' : 'Opsional'}</span>
-        ${file ? `
-          <div class="file">
-            <p>${esc(file.name)} • ${ukuran(file.size)}</p>
-            <div class="bar" role="progressbar" aria-valuenow="100" aria-label="Berkas siap"></div>
-            <div class="actions">
-              <button class="btn ghost" data-aksi="pratinjau">Pratinjau</button>
-              <button class="btn ghost" data-aksi="hapus" ${terkunci ? 'disabled' : ''}>Hapus</button>
-            </div>
-          </div>` : `
-          <label class="drop">
-            <i data-lucide="upload-cloud"></i> Tarik berkas ke sini atau pilih file<br>
-            <small>${esc(format)} • maks. ${s.maksUkuranMb} MB</small>
-            <input type="file" accept="${s.formatIzin.map((f) => `.${esc(f)}`).join(',')}" ${terkunci ? 'disabled' : ''}>
-          </label>`}
-        ${galat[s.id] ? `<p class="error" role="alert">${esc(galat[s.id])}</p>` : ''}
-      </div>`;
-  }).join('');
+  $('#berkas').innerHTML = `
+    <div class="doc ${galat ? 'invalid' : ''}">
+      <b>Unggah Berkas Persyaratan Gabungan (1 File PDF)</b>
+      ${berkas ? `
+        <div class="file">
+          <p>${esc(berkas.name)} • ${ukuran(berkas.size)}</p>
+          <div class="bar" role="progressbar" aria-valuenow="100" aria-label="Berkas siap"></div>
+          <div class="actions">
+            <button class="btn ghost" data-aksi="pratinjau">Pratinjau PDF</button>
+            <button class="btn ghost" data-aksi="hapus" ${terkunci ? 'disabled' : ''}>Hapus</button>
+          </div>
+        </div>` : `
+        <label class="drop">
+          <i data-lucide="upload-cloud"></i> Tarik file PDF ke sini atau pilih file<br>
+          <small>Hanya PDF • Maks. ${MAKS_MB} MB</small>
+          <input type="file" accept=".pdf,application/pdf" aria-label="Unggah Berkas Persyaratan Gabungan (1 File PDF)" ${terkunci ? 'disabled' : ''}>
+        </label>`}
+      ${galat ? `<p class="error" role="alert">${esc(galat)}</p>` : ''}
+    </div>`;
   ringkasan();
   ikon();
 }
 
-function pasang(id, file) {
+function pasang(file) {
   if (terkunci || !file) return;
-  const s = syarat.find((x) => String(x.id) === id);
-  const ext = file.name.split('.').pop().toLowerCase();
-  delete berkas[id];
-  delete galat[id];
-  if (!s.formatIzin.map((f) => f.toLowerCase()).includes(ext)) {
-    galat[id] = `${s.nama}: format harus ${s.formatIzin.join(', ').toUpperCase()}.`;
+  berkas = null;
+  galat = '';
+  if (!file.name.toLowerCase().endsWith('.pdf') || (file.type && file.type !== 'application/pdf')) {
+    galat = 'Format berkas tidak didukung. Harap gabungkan semua dokumen menjadi 1 file PDF.';
+  } else if (file.size > MAKS_MB * 1048576) {
+    galat = `Ukuran file PDF gabungan melebihi batas maksimal ${MAKS_MB} MB.`;
   } else if (file.size === 0) {
-    galat[id] = `${s.nama}: file kosong.`;
-  } else if (file.size > s.maksUkuranMb * 1048576) {
-    galat[id] = `${s.nama}: ukuran melebihi ${s.maksUkuranMb} MB.`;
+    galat = 'File PDF kosong.';
   } else {
-    berkas[id] = file;
+    berkas = file;
   }
   render();
 }
 
-const area = $('#berkas');
-const idDoc = (el) => el.closest('[data-doc]').dataset.doc;
+form.addEventListener('input', (e) => {
+  if (disentuh.has(e.target.name)) tandai(e.target.name);
+  ringkasan();
+});
+form.addEventListener('focusout', (e) => {
+  if (!e.target.value.trim()) return;
+  disentuh.add(e.target.name);
+  tandai(e.target.name);
+});
+form.addEventListener('submit', (e) => e.preventDefault());
 
-area.addEventListener('change', (e) => pasang(idDoc(e.target), e.target.files[0]));
+const area = $('#berkas');
+
+area.addEventListener('change', (e) => pasang(e.target.files[0]));
 area.addEventListener('dragover', (e) => {
   e.preventDefault();
   e.target.closest('.drop')?.classList.add('over');
@@ -78,7 +125,13 @@ area.addEventListener('dragover', (e) => {
 area.addEventListener('dragleave', (e) => e.target.closest('.drop')?.classList.remove('over'));
 area.addEventListener('drop', (e) => {
   e.preventDefault();
-  if (e.target.closest('[data-doc]')) pasang(idDoc(e.target), e.dataTransfer.files[0]);
+  if (e.dataTransfer.files.length > 1) {
+    berkas = null;
+    galat = 'Hanya 1 file PDF gabungan yang dapat diunggah.';
+    render();
+    return;
+  }
+  pasang(e.dataTransfer.files[0]);
 });
 window.addEventListener('dragover', (e) => e.preventDefault());
 window.addEventListener('drop', (e) => e.preventDefault());
@@ -86,18 +139,14 @@ window.addEventListener('drop', (e) => e.preventDefault());
 area.addEventListener('click', (e) => {
   const tombol = e.target.closest('[data-aksi]');
   if (!tombol) return;
-  const id = idDoc(tombol);
   if (tombol.dataset.aksi === 'hapus') {
-    delete berkas[id];
+    berkas = null;
     render();
     return;
   }
-  const file = berkas[id];
-  urlPratinjau = URL.createObjectURL(file);
-  $('#modal-judul').textContent = file.name;
-  $('#modal-isi').innerHTML = file.name.toLowerCase().endsWith('.pdf')
-    ? `<iframe src="${urlPratinjau}" title="Pratinjau berkas"></iframe>`
-    : `<img src="${urlPratinjau}" alt="Pratinjau berkas">`;
+  urlPratinjau = URL.createObjectURL(new Blob([berkas], { type: 'application/pdf' }));
+  $('#modal-judul').textContent = berkas.name;
+  $('#modal-isi').innerHTML = `<iframe src="${urlPratinjau}" title="Pratinjau PDF"></iframe>`;
   $('#modal').showModal();
 });
 $('#modal-tutup').addEventListener('click', () => $('#modal').close());
@@ -112,16 +161,28 @@ function peringatan(pesan) {
 }
 
 $('#kirim').addEventListener('click', async () => {
-  const kurang = wajib().filter((s) => !berkas[s.id]);
-  if (kurang.length) {
-    kurang.forEach((s) => { galat[s.id] = galat[s.id] || `${s.nama} wajib diunggah.`; });
-    render();
+  const salah = kolom.filter((id) => {
+    disentuh.add(id);
+    return tandai(id);
+  });
+  if (!berkas) galat = galat || 'Berkas PDF gabungan wajib diunggah';
+  render();
+  if (salah.length) {
+    form.elements[salah[0]].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    form.elements[salah[0]].focus({ preventScroll: true });
+    return;
+  }
+  if (!berkas) {
     $('.doc.invalid').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
   $('#kirim').disabled = true;
   try {
-    const hasil = await kirimPengajuan(program.id, berkas);
+    const hasil = await kirimPengajuan(program.id, {
+      ...dataDiri(),
+      semester: Number(dataDiri().semester),
+      ipk: Number(dataDiri().ipk)
+    }, berkas);
     location.href = `tiket.html?id=${encodeURIComponent(hasil.id)}`;
   } catch (error) {
     peringatan(error.message);
@@ -131,20 +192,18 @@ $('#kirim').addEventListener('click', async () => {
 
 try {
   const id = idDariUrl();
-  const [mhs, p, daftar] = await Promise.all([getMahasiswa(), getProgram(id), getPersyaratan(id)]);
+  const [p, daftar] = await Promise.all([getProgram(id), getPersyaratan(id)]);
   program = p;
   syarat = daftar;
-  pillMahasiswa(mhs);
+  daftarDokumen();
+  form.reset();
   $('#judul').textContent = p.nama;
-  $('#profil').innerHTML = [
-    ['NIM', mhs.nim], ['Nama', mhs.nama], ['Email', mhs.email],
-    ['Program Studi', mhs.programStudi], ['Semester', mhs.semester], ['IPK', mhs.ipk.toFixed(2)]
-  ].map(([label, nilai]) => `<div><dt>${label}</dt><dd>${esc(nilai)}</dd></div>`).join('');
+  $('#syarat-program').textContent = `Syarat program: IPK minimal ${p.minIpk.toFixed(2)}, semester minimal ${p.minSemester}.`;
   const larangan = isTutup(p) ? 'Pendaftaran program ini sudah ditutup (BR-03).'
-    : p.sudahMengajukan ? 'Anda sudah mengajukan program ini (BR-02).'
-      : mhs.ipk < p.minIpk ? `IPK minimal ${p.minIpk.toFixed(2)} belum terpenuhi.` : '';
+    : p.sudahMengajukan ? 'Anda sudah mengajukan program ini (BR-02).' : '';
   terkunci = Boolean(larangan);
   if (larangan) peringatan(larangan);
+  kolom.forEach((nama) => { form.elements[nama].disabled = terkunci; });
   $('#kirim').disabled = terkunci;
   render();
 } catch (error) {

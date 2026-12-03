@@ -1,4 +1,4 @@
-import { getPengajuan, getMahasiswa } from './service.js';
+import { getPengajuan } from './service.js';
 import { $, esc, ikon, idDariUrl } from './components.js';
 
 function qr(teks) {
@@ -26,7 +26,7 @@ try {
   const id = idDariUrl();
   const tersimpan = sessionStorage.getItem(`lumina.pengajuan.${id}`);
   const data = tersimpan ? JSON.parse(tersimpan) : await getPengajuan(id);
-  const mhs = data.mahasiswa || await getMahasiswa();
+  const mhs = data.mahasiswa;
   const kode = `LUM-2026-${String(data.id).padStart(5, '0')}`;
   const waktu = new Date(data.waktu).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
   $('#tiket').innerHTML = `

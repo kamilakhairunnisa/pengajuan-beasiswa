@@ -54,8 +54,7 @@ async function bukaDrawer(p) {
   const syarat = await getPersyaratan(p.id);
   const pesan = isTutup(p) ? 'Pendaftaran program ini sudah ditutup (BR-03).'
     : p.sudahMengajukan ? 'Anda sudah mengajukan program ini (BR-02).' : '';
-  const kurangIpk = !pesan && mhs.ipk < p.minIpk ? `IPK minimal ${p.minIpk.toFixed(2)} belum terpenuhi.` : '';
-  const alasan = pesan || kurangIpk;
+  const alasan = pesan;
   $('#drawer').innerHTML = `
     <div class="row"><div class="badges">${badge(p)}</div><button class="btn ghost" id="tutup">Tutup</button></div>
     <h2>${esc(p.nama)}</h2>

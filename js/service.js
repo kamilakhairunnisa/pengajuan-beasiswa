@@ -12,16 +12,16 @@ const mahasiswa = {
 };
 
 const hari = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
-const buat = (id, nama, deskripsi, minIpk, selisih, status, sudahMengajukan = false) =>
-  ({ id, nama, deskripsi, minIpk, periodeTutup: hari(selisih), status, sudahMengajukan });
+const buat = (id, nama, deskripsi, minIpk, minSemester, selisih, status, sudahMengajukan = false) =>
+  ({ id, nama, deskripsi, minIpk, minSemester, periodeTutup: hari(selisih), status, sudahMengajukan });
 
 const program = [
-  buat(1, 'Beasiswa Prestasi Akademik', 'Dukungan biaya studi bagi mahasiswa berprestasi akademik.', 3.5, 30, 'Dibuka'),
-  buat(2, 'Beasiswa Inovasi Digital', 'Untuk mahasiswa yang aktif membangun produk digital.', 3.25, 21, 'Dibuka'),
-  buat(3, 'Beasiswa Bantuan UKT', 'Meringankan Uang Kuliah Tunggal mahasiswa.', 3.0, 14, 'Dibuka', true),
-  buat(4, 'Beasiswa Riset Unggulan', 'Pendanaan riset bagi mahasiswa dengan capaian sangat tinggi.', 3.9, 45, 'Dibuka'),
-  buat(5, 'Beasiswa Kepemimpinan Muda', 'Pembinaan bagi pengurus organisasi mahasiswa.', 3.2, -5, 'Ditutup'),
-  buat(6, 'Beasiswa Prestasi Olahraga', 'Apresiasi bagi atlet mahasiswa.', 2.75, -20, 'Ditutup')
+  buat(1, 'Beasiswa Prestasi Akademik', 'Dukungan biaya studi bagi mahasiswa berprestasi akademik.', 3.5, 3, 30, 'Dibuka'),
+  buat(2, 'Beasiswa Inovasi Digital', 'Untuk mahasiswa yang aktif membangun produk digital.', 3.25, 3, 21, 'Dibuka'),
+  buat(3, 'Beasiswa Bantuan UKT', 'Meringankan Uang Kuliah Tunggal mahasiswa.', 3.0, 2, 14, 'Dibuka', true),
+  buat(4, 'Beasiswa Riset Unggulan', 'Pendanaan riset bagi mahasiswa dengan capaian sangat tinggi.', 3.9, 5, 45, 'Dibuka'),
+  buat(5, 'Beasiswa Kepemimpinan Muda', 'Pembinaan bagi pengurus organisasi mahasiswa.', 3.2, 3, -5, 'Ditutup'),
+  buat(6, 'Beasiswa Prestasi Olahraga', 'Apresiasi bagi atlet mahasiswa.', 2.75, 1, -20, 'Ditutup')
 ];
 
 const syarat = [
@@ -56,11 +56,12 @@ export const getProgramList = async () => USE_MOCK ? program.map(denganStatus) :
 export const getProgram = async (id) => USE_MOCK ? cari(id) : request(`/program/${encodeURIComponent(id)}`);
 export const getPersyaratan = async (id) => USE_MOCK ? syarat : request(`/program/${encodeURIComponent(id)}/persyaratan`);
 
-export async function kirimPengajuan(programId, berkas) {
+export async function kirimPengajuan(programId, dataDiri, berkasGabungan) {
   if (!USE_MOCK) {
     const form = new FormData();
-    form.append('programId', programId);
-    Object.entries(berkas).forEach(([id, file]) => form.append(id, file));
+    form.append('idProgram', programId);
+    Object.entries(dataDiri).forEach(([nama, nilai]) => form.append(nama, nilai));
+    form.append('berkasGabungan', berkasGabungan);
     const hasil = await request('/pengajuan', { method: 'POST', body: form });
     sessionStorage.setItem(`${KEY}.${hasil.id}`, JSON.stringify(hasil));
     return hasil;
@@ -68,8 +69,9 @@ export async function kirimPengajuan(programId, berkas) {
   const p = cari(programId);
   if (isTutup(p)) throw new Error('Pendaftaran sudah ditutup (BR-03)');
   if (p.sudahMengajukan) throw new Error('Anda sudah mengajukan program ini (BR-02)');
+  if (dataDiri.ipk < p.minIpk || dataDiri.semester < p.minSemester) throw new Error('IPK atau semester belum memenuhi syarat program');
   const daftar = baca();
-  const data = { id: daftar.length + 2, programId: p.id, namaProgram: p.nama, waktu: new Date().toISOString(), status: 'Diajukan', mahasiswa };
+  const data = { id: daftar.length + 2, programId: p.id, namaProgram: p.nama, waktu: new Date().toISOString(), status: 'Diajukan', mahasiswa: dataDiri, berkasGabungan: berkasGabungan.name };
   sessionStorage.setItem(KEY, JSON.stringify([...daftar, data]));
   return data;
 }
@@ -79,7 +81,8 @@ export async function getPengajuan(id) {
   const data = baca().find((x) => x.id === Number(id));
   if (data) return data;
   if (Number(id) === 1) {
-    return { id: 1, programId: 1, namaProgram: program[0].nama, waktu: new Date().toISOString(), status: 'Diajukan', mahasiswa };
+    const contoh = { nim: '-', nama: '-', email: '-', programStudi: '-' };
+    return { id: 1, programId: 1, namaProgram: program[0].nama, waktu: new Date().toISOString(), status: 'Diajukan', mahasiswa: contoh };
   }
   throw new Error('Pengajuan tidak ditemukan');
 }
