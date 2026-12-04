@@ -1,7 +1,7 @@
 import { getProgram, getPersyaratan, kirimPengajuan, isTutup, getMahasiswa, wajibMasuk } from './service.js';
 import { $, esc, ikon, ukuran, idDariUrl, pillMahasiswa } from './components.js';
+import { sanitizeNumericInput, validatePdfFile, validateIPK, validateSemester, MAKS_MB } from './validators.js';
 
-const MAKS_MB = 5;
 let berkas = null;
 let galat = '';
 let syarat = [];
@@ -18,8 +18,8 @@ const dataDiri = () => Object.fromEntries(kolom.map((id) => [id, form.elements[i
 const NAMA_KOLOM = { nim: 'NIM', nama: 'Nama lengkap', email: 'Email', telepon: 'Nomor telepon / WhatsApp', programStudi: 'Program studi', semester: 'Semester', ipk: 'IPK' };
 
 const saringan = {
-  nim: (v) => v.replace(/\D/g, '').slice(0, 12),
-  telepon: (v) => v.replace(/\D/g, '').slice(0, 14),
+  nim: (v) => sanitizeNumericInput(v, 12),
+  telepon: (v) => sanitizeNumericInput(v, 14),
   semester: (v) => v.replace(/[^1-8]/g, '').slice(0, 1),
   ipk: (v) => {
     const s = v.replace(/,/g, '.').replace(/[^0-9.]/g, '');
@@ -36,12 +36,12 @@ function cekKolom(id) {
   if (id === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nilai)) return 'Format email tidak valid, contoh: nama@email.com.';
   if (id === 'telepon' && !/^08\d{8,12}$/.test(nilai)) return 'Nomor harus diawali 08 dan terdiri dari 10–14 digit angka.';
   if (id === 'semester') {
-    if (!/^[1-8]$/.test(nilai)) return 'Semester harus bilangan bulat 1 sampai 8.';
-    if (Number(nilai) < program.minSemester) return `Program ini minimal semester ${program.minSemester}.`;
+    const cek = validateSemester(nilai, program.minSemester);
+    if (!cek.valid) return cek.message;
   }
   if (id === 'ipk') {
-    if (!/^\d(\.\d{1,2})?$/.test(nilai) || Number(nilai) > 4) return 'IPK harus 0.00 sampai 4.00 (contoh: 3.85).';
-    if (Number(nilai) < program.minIpk) return `IPK minimal program ini ${program.minIpk.toFixed(2)}.`;
+    const cek = validateIPK(nilai, program.minIpk);
+    if (!cek.valid) return cek.message;
   }
   return '';
 }
@@ -104,15 +104,9 @@ function pasang(file) {
   if (terkunci || !file) return;
   berkas = null;
   galat = '';
-  if (!file.name.toLowerCase().endsWith('.pdf') || (file.type && file.type !== 'application/pdf')) {
-    galat = 'Format berkas tidak didukung. Harap gabungkan semua dokumen menjadi 1 file PDF.';
-  } else if (file.size > MAKS_MB * 1048576) {
-    galat = `Ukuran file PDF gabungan melebihi batas maksimal ${MAKS_MB} MB.`;
-  } else if (file.size === 0) {
-    galat = 'File PDF kosong.';
-  } else {
-    berkas = file;
-  }
+  const cek = validatePdfFile(file, MAKS_MB);
+  if (cek.valid) berkas = file;
+  else galat = cek.message;
   render();
 }
 

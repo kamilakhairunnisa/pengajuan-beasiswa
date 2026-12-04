@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | Lumina Grant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/lumina.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script type="module" src="js/admin.js"></script>
+</head>
+<body>
+  <nav class="navbar admin-nav">
+    <a class="brand" href="admin.html">Lumina Grant · Admin</a>
+    <div class="nav-links"><span class="pill pill-admin"><i data-lucide="shield-check"></i> Admin Kemahasiswaan JTI</span><button class="btn ghost" id="keluar">Keluar</button></div>
+  </nav>
+  <main class="container">
+    <h1>Manajemen Beasiswa</h1>
+    <div class="stats">
+      <div class="card stat"><p>Total Program Beasiswa</p><b id="stat-total">0</b></div>
+      <div class="card stat"><p>Program Sedang Dibuka</p><b id="stat-buka">0</b></div>
+      <div class="card stat"><p>Total Pengajuan Masuk</p><b id="stat-ajuan">0</b></div>
+    </div>
+    <div class="tabs" id="tabs"><button class="active" data-tab="program">Kelola Program Beasiswa</button><button data-tab="pengajuan">Daftar Pengajuan Masuk</button></div>
+    <div class="alert" id="alert" role="alert" hidden></div>
+    <section id="panel-program">
+      <div class="toolbar"><h2>Program Beasiswa</h2><button class="btn" id="tambah"><i data-lucide="plus"></i> Tambah Program Beasiswa</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Nama Program</th><th>Penyedia</th><th>Syarat</th><th>Kuota</th><th>Batas Tutup</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="isi-program"></tbody>
+      </table></div>
+    </section>
+    <section id="panel-pengajuan" hidden>
+      <div class="toolbar"><h2>Pengajuan Masuk</h2></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Kode Tiket</th><th>Nama</th><th>NIM</th><th>Program Studi</th><th>IPK</th><th>Program Beasiswa</th><th>File PDF</th><th>Status</th></tr></thead>
+        <tbody id="isi-pengajuan"></tbody>
+      </table></div>
+    </section>
+  </main>
+  <dialog id="form-program">
+    <form id="form" novalidate>
+      <div class="row"><h3 id="form-judul"></h3><button class="btn ghost" type="button" id="batal-form">Tutup</button></div>
+      <div class="alert" id="form-galat" role="alert" hidden></div>
+      <div class="form-grid">
+        <div class="field full"><label for="f-nama">Nama Program</label><input id="f-nama" type="text" autocomplete="off"></div>
+        <div class="field full"><label for="f-penyedia">Penyedia</label><input id="f-penyedia" type="text" autocomplete="off"></div>
+        <div class="field full"><label for="f-deskripsi">Deskripsi</label><textarea id="f-deskripsi" rows="2"></textarea></div>
+        <div class="field"><label for="f-buka">Tanggal Buka</label><input id="f-buka" type="date"></div>
+        <div class="field"><label for="f-tutup">Tanggal Tutup</label><input id="f-tutup" type="date"></div>
+        <div class="field"><label for="f-ipk">IPK Minimal</label><input id="f-ipk" type="text" inputmode="decimal" maxlength="4" placeholder="Contoh: 3.25"></div>
+        <div class="field"><label for="f-semester">Semester Minimal</label><select id="f-semester"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+        <div class="field"><label for="f-kuota">Kuota</label><input id="f-kuota" type="text" inputmode="numeric" maxlength="4"></div>
+        <div class="field full"><label for="f-syarat">Dokumen Persyaratan (satu per baris; tambahkan (opsional) bila tidak wajib)</label><textarea id="f-syarat" rows="5"></textarea></div>
+      </div>
+      <button class="btn block" type="submit">Simpan Program</button>
+    </form>
+  </dialog>
+  <dialog id="konfirmasi">
+    <h3>Hapus program?</h3>
+    <p>Program <b id="nama-hapus"></b> akan dihapus dari katalog mahasiswa.</p>
+    <div class="actions" style="margin-top:16px"><button class="btn" id="ya-hapus">Ya, Hapus</button><button class="btn ghost" id="batal-hapus">Batal</button></div>
+  </dialog>
+</body>
+</html>

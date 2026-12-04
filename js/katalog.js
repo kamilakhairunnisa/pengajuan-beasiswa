@@ -112,3 +112,9 @@ if (wajibMasuk()) {
     $('#daftar').textContent = error.message;
   }
 }
+
+window.addEventListener('storage', async (e) => {
+  if (e.key !== 'lumina.program' || !mhs) return;
+  semua = await getProgramList();
+  render();
+});

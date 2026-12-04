@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard QA & Test Runner | Lumina Grant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/testing.css">
+  <script type="module" src="js/testing.js"></script>
+</head>
+<body id="app-testing">
+  <nav class="navbar" aria-label="Navigasi dashboard QA">
+    <a class="brand" href="beranda.html">Lumina Grant · QA</a>
+    <div class="nav-links">
+      <a href="#test-case">Test Case</a>
+      <a href="#hasil">Hasil Tes</a>
+      <a href="#coverage">Coverage</a>
+      <a href="#bug-bagian">Bug Report</a>
+      <a class="nav-back" href="katalog.html">Kembali ke Aplikasi</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <span class="badge badge-tech">Praktikum RPL · Pertemuan 15 · Testing</span>
+      <h1>Dashboard QA &amp; Test Runner</h1>
+      <p>Use Case <b>Pengajuan Beasiswa</b> — Lumina Grant, Jurusan Teknologi Informasi Polinema. Seluruh unit test dan integration test berjalan nyata di browser ini memakai MockStorage, sehingga data aplikasi asli tidak tersentuh.</p>
+      <div class="aksi">
+        <button type="button" class="btn-utama" id="jalankan">Jalankan Semua Tes<small>5 Unit + 2 Integration Tests</small></button>
+        <button type="button" class="btn-sekunder" id="reset">Reset Hasil</button>
+      </div>
+      <p class="sr-only" id="status-live" role="status" aria-live="polite"></p>
+    </header>
+
+    <section class="ringkasan" aria-label="Ringkasan hasil">
+      <article class="kartu-ringkas"><header>Test Case Black-Box</header><b>10</b><span>TC-01 s.d. TC-10</span></article>
+      <article class="kartu-ringkas"><header>Total Tes Otomatis</header><b id="sum-total">7</b><span>5 Unit + 2 Integration</span></article>
+      <article class="kartu-ringkas"><header>Lulus</header><b id="sum-lulus">–</b><span>PASSED</span></article>
+      <article class="kartu-ringkas"><header>Gagal</header><b id="sum-gagal">–</b><span>FAILED</span></article>
+      <article class="kartu-ringkas"><header>Waktu Eksekusi</header><b id="sum-waktu">–</b><span>total, dalam ms</span></article>
+    </section>
+
+    <section id="test-case" aria-labelledby="judul-tc">
+      <h2 id="judul-tc">A. Rancangan 10 Test Case Black-Box (EP &amp; BVA)</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Tabel 10 test case, dapat digulir">
+        <table class="tabel-tc">
+          <thead>
+            <tr><th>ID</th><th>Judul</th><th>Teknik</th><th>Prekondisi</th><th>Langkah Uji</th><th>Ekspektasi</th><th>Status</th></tr>
+          </thead>
+          <tbody id="isi-tc"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="hasil" aria-labelledby="judul-hasil">
+      <h2 id="judul-hasil">B. Unit Test &amp; Integration Test</h2>
+      <div class="grid-hasil">
+        <div id="daftar-hasil" class="daftar-hasil"></div>
+        <aside class="panel">
+          <h3>Log Eksekusi</h3>
+          <pre id="log" class="log" tabindex="0" aria-label="Log eksekusi tes"></pre>
+        </aside>
+      </div>
+    </section>
+
+    <section id="coverage" aria-labelledby="judul-cov">
+      <h2 id="judul-cov">C. Metrik Coverage</h2>
+      <div class="panel">
+        <div id="coverage-bars" class="cov-grid"></div>
+        <div class="table-wrap">
+          <table class="tabel-cov">
+            <thead><tr><th>Berkas</th><th>Statement (Line)</th><th>Branch</th><th>Function</th></tr></thead>
+            <tbody id="coverage-tabel"></tbody>
+          </table>
+        </div>
+        <p id="coverage-meta" class="meta"></p>
+      </div>
+    </section>
+
+    <section id="bug-bagian" aria-labelledby="judul-bug">
+      <h2 id="judul-bug">C. Contoh Bug Report</h2>
+      <article class="panel bug" id="bug"></article>
+    </section>
+  </main>
+
+  <footer class="footer">Lumina Grant · Dashboard QA · Warna: Smalt, Havelock, Celestial Blue, Morning Dew, Pear, Gargantua</footer>
+</body>
+</html>

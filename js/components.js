@@ -1,3 +1,5 @@
+import { formatTicketCode } from './validators.js';
+
 const peta = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 export const esc = (value) => String(value).replace(/[&<>"']/g, (c) => peta[c]);
@@ -30,7 +32,7 @@ function bukaProfil(m, pemicu) {
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="profil-judul">
       <header class="modal-head">
         <div>
-          <span class="badge badge-on-blue">Mahasiswa Aktif Polinema</span>
+          <span class="badge badge-on-dark">Mahasiswa Aktif Polinema</span>
           <h2 id="profil-judul">Profil Mahasiswa</h2>
         </div>
         <button type="button" class="modal-x" data-tutup aria-label="Tutup profil"><i data-lucide="x"></i></button>
@@ -80,10 +82,37 @@ export function pillMahasiswa(m) {
   ikon();
 }
 
-export const kodeRegistrasi = (id) => `LUM-2026-${String(id).padStart(5, '0')}`;
+export const kodeRegistrasi = (id) => formatTicketCode(id);
 export const waktuWib = (iso) => `${new Date(iso).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' })} WIB`;
 
 export function badgePengajuan(daftar) {
   const jumlah = daftar.filter((x) => x.status === 'Diajukan').length;
   $('#jumlah').textContent = jumlah || '';
+}
+
+export function htmlTiket(data) {
+  const mhs = data.mahasiswa;
+  return `
+    <article>
+      <header class="ticket-head">
+        <p>Bukti Pengajuan Digital</p>
+        <h1>${esc(kodeRegistrasi(data.id))}</h1>
+      </header>
+      <div class="cut"><span></span></div>
+      <div class="ticket-body">
+        <dl>
+          <dt>Program</dt><dd>${esc(data.namaProgram)}</dd>
+          <dt>Waktu Pengajuan</dt><dd>${waktuWib(data.waktu)}</dd>
+          <dt>Nama</dt><dd>${esc(mhs.nama)}</dd>
+          <dt>NIM</dt><dd>${esc(mhs.nim)}</dd>
+          <dt>Program Studi</dt><dd>${esc(mhs.programStudi)}</dd>
+        </dl>
+        <span class="badge mint">${esc(data.status)}</span>
+        <p>Salinan bukti telah dikirim ke ${esc(mhs.email)}.</p>
+      </div>
+    </article>
+    <div class="ticket-actions">
+      <a class="btn" href="riwayat.html">Lihat Semua Pengajuan</a>
+      <a class="btn ghost" href="katalog.html">Kembali ke Katalog</a>
+    </div>`;
 }

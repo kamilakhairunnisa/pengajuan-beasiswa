@@ -1,7 +1,8 @@
-import { masuk, akunDemo, sudahMasuk } from './service.js';
+import { masuk, akunDemo, akunAdmin, sudahMasuk, peranSaya } from './service.js';
 import { $, ikon } from './components.js';
 
-if (sudahMasuk()) location.replace('katalog.html');
+const tujuan = (peran) => (peran === 'admin' ? 'admin.html' : 'katalog.html');
+if (sudahMasuk()) location.replace(tujuan(peranSaya()));
 
 $('#lihat').addEventListener('click', () => {
   const tampil = $('#sandi').type === 'password';
@@ -12,17 +13,18 @@ $('#lihat').addEventListener('click', () => {
   ikon();
 });
 
-$('#demo').addEventListener('click', () => {
-  $('#nim').value = akunDemo.nim;
-  $('#sandi').value = akunDemo.sandi;
+const isi = (nim, sandi) => {
+  $('#nim').value = nim;
+  $('#sandi').value = sandi;
   $('#alert').hidden = true;
-});
+};
+$('#demo-mhs').addEventListener('click', () => isi(akunDemo.nim, akunDemo.sandi));
+$('#demo-admin').addEventListener('click', () => isi(akunAdmin.username, akunAdmin.sandi));
 
 $('#form-login').addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
-    await masuk($('#nim').value.trim(), $('#sandi').value);
-    location.href = 'katalog.html';
+    location.href = tujuan(await masuk($('#nim').value, $('#sandi').value));
   } catch (error) {
     $('#alert').textContent = error.message;
     $('#alert').hidden = false;
