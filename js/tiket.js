@@ -1,7 +1,7 @@
-import { getPengajuan, wajibMasuk } from './service.js';
-import { $, esc, ikon, idDariUrl, kodeRegistrasi, waktuWib } from './components.js';
+import { getMahasiswa, getPengajuan, wajibMasuk } from './service.js';
+import { $, esc, ikon, idDariUrl, kodeRegistrasi, waktuWib, pillMahasiswa } from './components.js';
 
-wajibMasuk();
+if (wajibMasuk()) pillMahasiswa(await getMahasiswa());
 
 try {
   const id = idDariUrl();
@@ -23,7 +23,7 @@ try {
           <dt>NIM</dt><dd>${esc(mhs.nim)}</dd>
           <dt>Program Studi</dt><dd>${esc(mhs.programStudi)}</dd>
         </dl>
-        <span class="badge lilac">${esc(data.status)}</span>
+        <span class="badge mint">${esc(data.status)}</span>
         <p>Salinan bukti telah dikirim ke ${esc(mhs.email)}.</p>
       </div>
     </article>

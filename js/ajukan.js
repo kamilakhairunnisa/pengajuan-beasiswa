@@ -10,26 +10,38 @@ let terkunci = true;
 let urlPratinjau;
 
 const form = $('#profil');
-const kolom = ['nim', 'nama', 'email', 'programStudi', 'semester', 'ipk'];
+const kolom = ['nim', 'nama', 'email', 'telepon', 'programStudi', 'semester', 'ipk'];
 const disentuh = new Set();
 
 const dataDiri = () => Object.fromEntries(kolom.map((id) => [id, form.elements[id].value.trim()]));
 
+const NAMA_KOLOM = { nim: 'NIM', nama: 'Nama lengkap', email: 'Email', telepon: 'Nomor telepon / WhatsApp', programStudi: 'Program studi', semester: 'Semester', ipk: 'IPK' };
+
+const saringan = {
+  nim: (v) => v.replace(/\D/g, '').slice(0, 12),
+  telepon: (v) => v.replace(/\D/g, '').slice(0, 14),
+  semester: (v) => v.replace(/[^1-8]/g, '').slice(0, 1),
+  ipk: (v) => {
+    const s = v.replace(/,/g, '.').replace(/[^0-9.]/g, '');
+    const i = s.indexOf('.');
+    return (i < 0 ? s : s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, '')).slice(0, 4);
+  }
+};
+
 function cekKolom(id) {
-  const el = form.elements[id];
-  const nilai = el.value.trim();
-  const angka = Number(nilai);
-  if (el.validity.badInput) return 'Masukkan angka yang valid.';
-  if (!nilai) return 'Kolom ini wajib diisi.';
-  if (id === 'nim' && !/^\d{8,15}$/.test(nilai)) return 'NIM berupa 8 sampai 15 digit angka.';
-  if (id === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nilai)) return 'Format email tidak valid.';
+  const nilai = form.elements[id].value.trim();
+  if (!nilai) return id === 'programStudi' ? 'Pilih program studi.' : `${NAMA_KOLOM[id]} wajib diisi.`;
+  if (id === 'nim' && !/^\d{10,12}$/.test(nilai)) return 'NIM harus 10–12 digit angka.';
+  if (id === 'nama' && !/^\p{L}[\p{L} .'-]{2,}$/u.test(nilai)) return 'Nama hanya boleh huruf (minimal 3 karakter), sesuai KTM.';
+  if (id === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nilai)) return 'Format email tidak valid, contoh: nama@email.com.';
+  if (id === 'telepon' && !/^08\d{8,12}$/.test(nilai)) return 'Nomor harus diawali 08 dan terdiri dari 10–14 digit angka.';
   if (id === 'semester') {
-    if (!Number.isInteger(angka) || angka < 1 || angka > 8) return 'Semester harus 1 sampai 8.';
-    if (angka < program.minSemester) return `Program ini minimal semester ${program.minSemester}.`;
+    if (!/^[1-8]$/.test(nilai)) return 'Semester harus bilangan bulat 1 sampai 8.';
+    if (Number(nilai) < program.minSemester) return `Program ini minimal semester ${program.minSemester}.`;
   }
   if (id === 'ipk') {
-    if (!(angka >= 0 && angka <= 4)) return 'IPK harus 0.00 sampai 4.00.';
-    if (angka < program.minIpk) return `IPK minimal program ini ${program.minIpk.toFixed(2)}.`;
+    if (!/^\d(\.\d{1,2})?$/.test(nilai) || Number(nilai) > 4) return 'IPK harus 0.00 sampai 4.00 (contoh: 3.85).';
+    if (Number(nilai) < program.minIpk) return `IPK minimal program ini ${program.minIpk.toFixed(2)}.`;
   }
   return '';
 }
@@ -45,7 +57,7 @@ function tandai(id) {
 
 const profilValid = () => Boolean(program) && kolom.every((id) => !cekKolom(id));
 
-const label = (s) => `<span class="badge ${s.wajib ? 'lilac' : 'gray'}">${s.wajib ? 'Wajib' : 'Opsional'}</span>`;
+const label = (s) => `<span class="badge ${s.wajib ? 'rose' : 'gray'}">${s.wajib ? 'Wajib' : 'Opsional'}</span>`;
 
 function ringkasan() {
   const profil = profilValid();
@@ -105,6 +117,8 @@ function pasang(file) {
 }
 
 form.addEventListener('input', (e) => {
+  const saring = saringan[e.target.name];
+  if (saring && e.target.value !== saring(e.target.value)) e.target.value = saring(e.target.value);
   if (disentuh.has(e.target.name)) tandai(e.target.name);
   ringkasan();
 });
@@ -112,6 +126,19 @@ form.addEventListener('focusout', (e) => {
   if (!e.target.value.trim()) return;
   disentuh.add(e.target.name);
   tandai(e.target.name);
+});
+form.addEventListener('keydown', (e) => {
+  const saring = saringan[e.target.name];
+  if (!saring || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+  if (e.target.name === 'ipk' && e.key === ',') return;
+  if (saring(e.key) !== e.key) e.preventDefault();
+});
+form.addEventListener('paste', (e) => {
+  const saring = saringan[e.target.name];
+  if (!saring) return;
+  e.preventDefault();
+  e.target.setRangeText(saring(e.clipboardData.getData('text')), e.target.selectionStart, e.target.selectionEnd, 'end');
+  e.target.dispatchEvent(new Event('input', { bubbles: true }));
 });
 form.addEventListener('submit', (e) => e.preventDefault());
 
@@ -200,7 +227,6 @@ try {
   syarat = daftar;
   daftarDokumen();
   form.reset();
-  ['nim', 'nama', 'email'].forEach((nama) => { form.elements[nama].value = mhs[nama]; });
   $('#judul').textContent = p.nama;
   $('#syarat-program').textContent = `Syarat program: IPK minimal ${p.minIpk.toFixed(2)}, semester minimal ${p.minSemester}.`;
   const larangan = isTutup(p) ? 'Pendaftaran program ini sudah ditutup (BR-03).'

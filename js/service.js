@@ -8,6 +8,7 @@ const mahasiswa = {
   nim: '254107060028',
   nama: 'Erinazzahra Kamila Khairunnisa',
   email: 'erinazkk@gmail.com',
+  jurusan: 'Jurusan Teknologi Informasi',
   programStudi: 'D4 Teknik Informatika',
   semester: 3,
   ipk: 3.88
@@ -94,8 +95,10 @@ export async function kirimPengajuan(programId, dataDiri, berkasGabungan) {
   if (isTutup(p)) throw new Error('Pendaftaran sudah ditutup (BR-03)');
   if (p.sudahMengajukan) throw new Error('Anda sudah mengajukan program ini (BR-02)');
   if (dataDiri.ipk < p.minIpk || dataDiri.semester < p.minSemester) throw new Error('IPK atau semester belum memenuhi syarat program');
+  const { nim, nama, email, telepon, programStudi, semester, ipk } = dataDiri;
+  if (!/^\d{10,12}$/.test(nim) || !/^08\d{8,12}$/.test(telepon) || !nama || !email || !programStudi) throw new Error('Data diri belum lengkap atau tidak sesuai aturan');
   const daftar = baca();
-  const data = { id: daftar.length + 2, programId: p.id, namaProgram: p.nama, waktu: new Date().toISOString(), status: 'Diajukan', mahasiswa: dataDiri, berkasGabungan: berkasGabungan.name };
+  const data = { id: daftar.length + 2, programId: p.id, namaProgram: p.nama, waktu: new Date().toISOString(), status: 'Diajukan', mahasiswa: { nim, nama, email, telepon, programStudi, semester, ipk }, berkasGabungan: berkasGabungan.name };
   sessionStorage.setItem(KEY, JSON.stringify([...daftar, data]));
   return data;
 }

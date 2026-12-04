@@ -14,6 +14,7 @@ const filter = {
   'Memenuhi Syarat': cocok,
   'Ditutup': isTutup
 };
+const nada = (p) => (isTutup(p) ? 'tone-slate' : cocok(p) ? 'tone-lilac' : 'tone-sky');
 const badge = (p) => `<span class="badge ${isTutup(p) ? 'gray' : 'sky'}">${isTutup(p) ? 'Ditutup' : 'Dibuka'}</span>${cocok(p) ? '<span class="badge lilac">Cocok 100%</span>' : ''}`;
 
 function render() {
@@ -22,12 +23,14 @@ function render() {
   $('#tabs').innerHTML = Object.keys(filter).map((nama) =>
     `<button class="${nama === aktif ? 'active' : ''}" data-tab="${nama}">${nama} (${dicari.filter(filter[nama]).length})</button>`).join('');
   $('#daftar').innerHTML = dicari.filter(filter[aktif]).map((p) => `
-    <article class="card program">
-      <div class="badges">${badge(p)}</div>
-      <h3>${esc(p.nama)}</h3>
-      <p>${esc(p.deskripsi)}</p>
-      <p><i data-lucide="calendar"></i> Tutup ${tanggal(p.periodeTutup)}</p>
-      <button class="btn" data-id="${p.id}">Periksa Syarat &amp; Ajukan</button>
+    <article class="card program ${nada(p)}">
+      <div class="card-head"><div class="badges">${badge(p)}</div></div>
+      <div class="card-body">
+        <h3>${esc(p.nama)}</h3>
+        <p>${esc(p.deskripsi)}</p>
+        <p><i data-lucide="calendar"></i> Tutup ${tanggal(p.periodeTutup)}</p>
+        <button class="btn" data-id="${p.id}">Periksa Syarat &amp; Ajukan</button>
+      </div>
     </article>`).join('') || '<p>Program tidak ditemukan.</p>';
   ikon();
 }
@@ -64,7 +67,7 @@ async function bukaDrawer(p) {
     <h3>Persyaratan Berkas</h3>
     <table>
       <thead><tr><th>Urutan</th><th>Berkas</th><th>Sifat</th></tr></thead>
-      <tbody>${syarat.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nama)}</td><td>${s.wajib ? 'Wajib' : 'Opsional'}</td></tr>`).join('')}</tbody>
+      <tbody>${syarat.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nama)}</td><td><span class="badge ${s.wajib ? 'rose' : 'gray'}">${s.wajib ? 'Wajib' : 'Opsional'}</span></td></tr>`).join('')}</tbody>
     </table>
     <p>Gabungkan semua dokumen menjadi 1 file PDF, maksimal 5 MB.</p>
     ${alasan ? `<div class="alert" role="alert">${alasan}</div><button class="btn block" disabled>Lanjut ke Pengisian Berkas</button>`
